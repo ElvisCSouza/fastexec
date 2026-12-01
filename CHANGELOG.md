@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## v0.7.1 - 2026-12-01
+
+- Savings window, "Where it comes from": each recent call opens one more level with the whole command and, for a cut
+  output, the original output next to what the model received (the lines left out in grey). Commands are now kept up
+  to 1000 characters (they were cut at 120); like all call text, they follow the retention period.
+- Live view: an open call no longer redraws (and blinks) every time a new call arrives; the list below the map
+  redraws only when its calls change.
+- `edit_file`: turning a function into a variable that points to a new function (the old name kept on purpose) is no
+  longer taken as a rename of every caller.
+- `exec` on Windows: single quotes inside a double-quoted argument (a commit message) no longer send the line to
+  bash, and the WSL launcher (`System32\bash.exe`) is never used as Git Bash.
+- The tray icon is not restarted by isolated copies (`FASTEXEC_NO_TRAY`).
+
 ## v0.7.0 - 2026-12-01
 
 - **Automatic updates.** Once a day FastExec checks this repository's latest release, downloads it, waits until
