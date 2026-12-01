@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v0.7.2 - 2026-12-01
+
+- The savings window is served by the tray icon; when FastExec is updated, the icon now restarts itself (as soon as
+  the window is closed), so the window never stays on the old version until the next sign-in.
+- Taskbar icon: the window now gives the taskbar a PNG icon (an SVG left the generic globe there).
+- Version and build shown apart: `fastexec version` prints `fastexec v0.7.2 (build 1a2b3c4)`, and the window footer
+  shows the version and the build side by side.
+- The live call detail shows the whole command.
+
 ## v0.7.1 - 2026-12-01
 
 - Savings window, "Where it comes from": each recent call opens one more level with the whole command and, for a cut
