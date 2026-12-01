@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v0.6.0 - 2026-12-01
+
+- **New savings window.** It starts with only what matters (tokens saved, percentage, cost, time, failures avoided,
+  what is happening now) and opens deeper levels only where you click. Black and green, light animations that stop
+  when the window is hidden or when Windows asks for reduced motion. Portuguese or English, one click to switch.
+- **Live map.** AI apps, FastExec and every machine it reaches, with a pulse on each call, per-minute gauges and the
+  latest calls; click a machine or a call for its detail.
+- **Data retention.** Call text is kept 14 days by default (7/14/30/90 in the window, `"retention_days"`), per-call
+  numbers 180 days, then a daily summary forever, so "All time" stays right. `"keep_command_text": false` stores no
+  command or error text. Cleanup runs daily at 03:00. Before this version the statistics grew without limit.
+- **App icon.** The same green bolt in the window, the taskbar, the tray and on `fastexec.exe`.
+
 ## v0.5.0 - 2026-12-01
 
 - **Shorter answers by default.** FastExec gives connecting clients a short set of response rules (answer first, no

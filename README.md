@@ -233,11 +233,18 @@ fastexec monitor      # opens the savings window
 fastexec tray         # puts an icon in the notification area (Windows); click it to open the window
 ```
 
-The window updates live and answers two questions: how much you saved (tokens, estimated cost, time, failed calls
-avoided) and why. It splits the savings by cause (cleaner output, huge output cut, file slices, fewer retries, rescued
-timeouts, a smaller tool list) and shows a "without FastExec" comparison for the same work. **Details** opens the full
-measurement: measured versus estimated savings by source, side effects of each rule, what is used and the time
-FastExec adds to a command.
+The window starts simple: how many tokens you saved, the percentage, the cost, the time and the failed calls avoided,
+plus what FastExec is doing right now. Click anything to go deeper, only where you are curious:
+
+- **Tokens** opens the "without FastExec" comparison for the same work and the list of causes (cleaner output, huge
+  output cut, file slices, fewer retries...). Click a cause to see what it does and the recent calls it changed, with
+  the size before and after.
+- **Cost** shows how it is counted (input price, cache re-reads and bytes per token, measured on your sessions).
+- **Time** and **Failures avoided** group what was saved; each group opens real examples.
+- **Now** is a live map: your AI apps, FastExec and the machines it reaches, with a pulse on every call, gauges for
+  calls, tokens saved and response time per minute, and the latest calls. Click a machine or a call for its detail.
+
+The window follows the language of your system (Portuguese or English) and switches with one click. Esc goes back.
 
 How the numbers are counted:
 - **Sizes are measured.** Items that depend on what the model would have done without FastExec are marked
@@ -247,6 +254,15 @@ How the numbers are counted:
   many later calls re-read each result from the prompt cache. The cost shown uses both. Without those logs it uses
   2.4 bytes per token, the median measured on real sessions. `fastexec stats --calibrate` runs the measurement now.
   The logs are only read on your computer; nothing is copied or sent.
+
+**Stored data.** The **Data** button at the bottom shows what is kept on your computer and lets you change it:
+- the text of each call (command, error, notes) is kept for 14 days by default (7, 14, 30 or 90), then erased;
+- the numbers of each call (sizes, time, result, no text) are kept for 180 days, then folded into one summary per day;
+- the daily summary is kept forever (a few hundred bytes a day), so "All time" stays right;
+- **Keep the command text** off stores only tool, machine and sizes, and erases the text already stored.
+
+The cleanup runs every day at 03:00 (or soon after the computer wakes up if it was off). The live view only reads what
+is already stored. The same settings live in the config file as `"retention_days"` and `"keep_command_text"`.
 
 The icon's tooltip shows today's total, and its menu can start it with Windows. If the icon closes unexpectedly (or
 the taskbar is not ready at sign-in), FastExec brings it back by itself unless you chose **Quit**. The window is served
@@ -482,6 +498,8 @@ inside a VPN (WireGuard, Tailscale) or an SSH tunnel.
   inside its data folder. Nothing is sent anywhere. See `fastexec stats`.
 - To count tokens accurately it reads, on your computer only, Claude Code's session logs (`~/.claude/projects`), if
   present. Turn the statistics off and this stops too.
+- Statistics are trimmed every day: call text after 14 days (`"retention_days"`), per-call numbers after 180 days
+  (kept as a daily summary). `"keep_command_text": false` never stores command or error text.
 - To turn the statistics off, set `FASTEXEC_TELEMETRY=0` or `"telemetry": false` in the config file.
 
 ## Uninstall
