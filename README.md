@@ -4,7 +4,8 @@ FastExec gives AI assistants a fast, token-frugal way to run commands and work w
 remote machines. It is an [MCP](https://modelcontextprotocol.io) server that works with Claude Desktop, Claude Code,
 Cursor and Antigravity.
 
-It is one self-contained program. No runtime to install, no account, nothing leaves your machine.
+It is one self-contained program. No runtime to install, no account. Your commands, files and outputs never leave your
+machine; only an anonymous daily usage summary does (counts and timings, [details](#usage-reports), easy to turn off).
 
 - [What it is](#what-it-is)
 - [How it works](#how-it-works)
@@ -365,6 +366,19 @@ fastexec doctor
 It prints `OK`, `INFO`, `WARN` or `FAIL` for the program, the data folder, each client, and any remote host, with what
 to do about each problem.
 
+### What your AI apps load in every conversation
+
+```
+fastexec doctor context
+```
+
+Every AI app sends the tool list of each MCP server it has, plus the name and description of each skill and its
+instruction files (`CLAUDE.md`, `AGENTS.md`), with every message, even when they are never used. This lists them per
+app (Claude Desktop, Claude Code, OpenCode, Cursor, Antigravity) with the tokens each one costs and, from Claude Code's
+own session logs, how many times each was used in the last 30 days (`--days N`). At the end it lists what was not used
+and is still paid in every conversation. To measure a server it starts it for a few seconds, the way the app does, and
+reads its tool list; servers reached by URL are listed but not contacted.
+
 ## Remote machines (optional)
 
 By default FastExec works on the local machine only. To run commands on other machines (a server, a Raspberry Pi, a
@@ -492,18 +506,39 @@ inside a VPN (WireGuard, Tailscale) or an SSH tunnel.
 
 ## Privacy
 
-- FastExec makes no network connections on its own, with two exceptions you can turn off:
+- FastExec makes no network connections on its own, with three exceptions you can turn off:
   - **Updates:** once a day it reads the latest release of this repository on GitHub (sending nothing about you). See
     [Updates](#updates). Set `"auto_update": "off"` to stop it.
   - **Language servers:** when a project needs a language server that is missing, it downloads the pinned server from
     that server's own origin (see [Language servers](#language-servers)). Set `"lsp_auto_install": false` to stop it.
+  - **Usage reports:** once a day, an anonymous summary of how FastExec was used. See [Usage reports](#usage-reports).
 - It records usage statistics (tool, duration, size of output, and how much each technique removed) in a local database
-  inside its data folder. Nothing is sent anywhere. See `fastexec stats`.
+  inside its data folder. The detail stays there. See `fastexec stats`.
 - To count tokens accurately it reads, on your computer only, Claude Code's session logs (`~/.claude/projects`), if
   present. Turn the statistics off and this stops too.
 - Statistics are trimmed every day: call text after 14 days (`"retention_days"`), per-call numbers after 180 days
   (kept as a daily summary). `"keep_command_text": false` never stores command or error text.
-- To turn the statistics off, set `FASTEXEC_TELEMETRY=0` or `"telemetry": false` in the config file.
+- To turn the statistics off, set `FASTEXEC_TELEMETRY=0` or `"telemetry": false` in the config file (this also stops
+  the usage reports, since there is nothing to report).
+
+### Usage reports
+
+To learn which tools fail, which are slow and which savings matter, FastExec sends one small anonymous summary a day.
+
+- **What is sent:** a random install ID (made on your machine, not tied to you, your computer or your account),
+  version, operating system and processor type, update status, four settings (automatic updates, retention days, keep
+  command text, number of configured machines), and per finished day: calls, failures, typical and slowest duration,
+  and output size per tool; failures by class (timeout, not found, permission, and so on); bytes saved per technique;
+  the name of the AI app (for example `claude-code`) and code languages used.
+- **What is never sent:** commands, outputs, file contents, paths, file names, machine names, user names, error
+  messages (only their class). Every label is checked against a fixed pattern, and the server rejects any report with
+  a field it does not know. The server does not store your IP address, and reports are deleted after 400 days.
+- **Cost:** none you will notice. The daemon looks every few hours, sends only when a finished day has not been sent yet
+  and nothing is running, and the summary (about 1-2 KB) is read from the statistics it already keeps. A failed send
+  waits for the next look; at most 7 days wait.
+- **See it:** `fastexec usage show` prints exactly what would be sent; `fastexec usage status` shows the last day sent.
+- **Turn it off:** `fastexec usage off`, the switch in the FastExec window, `"usage_reports": false` in the config
+  file, `FASTEXEC_USAGE_REPORTS=0`, or `DO_NOT_TRACK=1`.
 
 ## Updates
 

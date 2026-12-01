@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v0.7.5 - 2026-12-01
+
+- **Anonymous usage reports.** Once a day, when nothing is running, FastExec sends a small anonymous summary (calls,
+  failures by class, timings and savings per tool; version and OS) so the next versions fix what fails most. Never
+  commands, outputs, paths or names. `fastexec usage show` prints exactly what is sent; `fastexec usage off`, the
+  switch in the window (Data → Adjust), `"usage_reports": false` or `DO_NOT_TRACK=1` turn it off. See the README.
+- **`fastexec doctor context`: what each conversation carries before your first message.** Lists, per AI app, the
+  MCP servers, skills and instruction files, the tokens each one costs in every conversation, and how often each was
+  used in the last 30 days (Claude Code logs). Ends with what is never used but always paid.
+- A command without `host` that only mentions a Windows path inside single quotes or with escaped backslashes (text
+  for a file, not a target) no longer moves to the local machine.
+
 ## v0.7.4 - 2026-12-01
 
 - **The savings window always shows the version you run.** It now lives at a fixed local address. After an update,
