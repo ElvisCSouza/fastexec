@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.7.4 - 2026-12-01
+
+- **The savings window always shows the version you run.** It now lives at a fixed local address. After an update,
+  the tray icon restarts even with the window open; the open window reconnects to the new icon by itself and, seeing
+  a different build, reloads with the new interface. (Before, an open window kept the old version until sign-in.)
+
 ## v0.7.3 - 2026-12-01
 
 - **Every call's output in the window.** Opening a call (live view or "Where it comes from") shows the output as the
