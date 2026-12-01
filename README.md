@@ -10,7 +10,7 @@ It is one self-contained program. No runtime to install, no account, nothing lea
 - [How it works](#how-it-works)
 - [Install](#install): [let Claude Desktop do it](#paste-this-prompt-into-claude-desktop), or [run the installer](#install-with-the-installer-about-one-minute)
 - [See what it saves you](#see-what-fastexec-saves-you), [the benchmark](#does-it-really-save-tokens-the-benchmark)
-- [Tools](#tools), [privacy](#privacy), [uninstall](#uninstall)
+- [Tools](#tools), [privacy](#privacy), [updates](#updates), [uninstall](#uninstall)
 
 ## What it is
 
@@ -491,9 +491,11 @@ inside a VPN (WireGuard, Tailscale) or an SSH tunnel.
 
 ## Privacy
 
-- FastExec makes no network connections on its own, with one exception you can turn off: when a project needs a
-  language server that is missing, it downloads the pinned server from that server's own origin (see
-  [Language servers](#language-servers)). Set `"lsp_auto_install": false` to stop it.
+- FastExec makes no network connections on its own, with two exceptions you can turn off:
+  - **Updates:** once a day it reads the latest release of this repository on GitHub (sending nothing about you). See
+    [Updates](#updates). Set `"auto_update": "off"` to stop it.
+  - **Language servers:** when a project needs a language server that is missing, it downloads the pinned server from
+    that server's own origin (see [Language servers](#language-servers)). Set `"lsp_auto_install": false` to stop it.
 - It records usage statistics (tool, duration, size of output, and how much each technique removed) in a local database
   inside its data folder. Nothing is sent anywhere. See `fastexec stats`.
 - To count tokens accurately it reads, on your computer only, Claude Code's session logs (`~/.claude/projects`), if
@@ -501,6 +503,29 @@ inside a VPN (WireGuard, Tailscale) or an SSH tunnel.
 - Statistics are trimmed every day: call text after 14 days (`"retention_days"`), per-call numbers after 180 days
   (kept as a daily summary). `"keep_command_text": false` never stores command or error text.
 - To turn the statistics off, set `FASTEXEC_TELEMETRY=0` or `"telemetry": false` in the config file.
+
+## Updates
+
+FastExec keeps itself up to date. Once a day (and 10 minutes after it starts) it checks the latest release here. When
+there is a newer one it downloads it, waits for a quiet moment (no command or background job running) and swaps the
+file. Then it restarts its background process and the tray icon, which shows a short notice: reopen your AI apps to
+use every new feature (they keep the version they started with until then).
+
+A release is installed only when:
+- `release.txt` carries a valid signature from the FastExec release key (the public half is built into FastExec), so a
+  file replaced on GitHub, or by anyone else, is refused;
+- the version is newer than yours (never a downgrade);
+- the SHA-256 of the downloaded file matches `release.txt`, and the new file starts and reports that version.
+
+The previous file stays next to the new one as `fastexec-old` (`fastexec-old.exe` on Windows); rename it back to undo.
+
+```
+fastexec update --check   # is there a newer version?
+fastexec update           # install it now
+```
+
+`"auto_update"` in the config file: `"install"` (default), `"notify"` (the window shows that a new version exists;
+you run `fastexec update`) or `"off"`. Copies you built yourself never update themselves.
 
 ## Uninstall
 

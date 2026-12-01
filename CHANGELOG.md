@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v0.7.0 - 2026-12-01
+
+- **Automatic updates.** Once a day FastExec checks this repository's latest release, downloads it, waits until
+  nothing is running and swaps the file, keeping the previous one as `fastexec-old`. Releases are signed: a file
+  without a valid signature, an older version or a SHA-256 mismatch is refused. The tray icon and the window say when
+  to reopen your AI apps. `fastexec update [--check]` does it by hand; `"auto_update": "notify"` or `"off"` changes
+  the default (`"install"`).
+- The savings window shows the version and the update setting at the bottom.
+
+**Updating from v0.6.0 or older:** those versions do not update themselves; install v0.7.0 once (installer or the
+prompt in the README) and the next versions arrive on their own.
+
 ## v0.6.0 - 2026-12-01
 
 - **New savings window.** It starts with only what matters (tokens saved, percentage, cost, time, failures avoided,
