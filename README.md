@@ -61,6 +61,14 @@ finds where a symbol is declared across a folder. `code_graph` answers "who call
 affect?" from an incremental index (Go through `go/ast`, other languages through line scanners). The first read of a
 large file can be answered with its outline; reading the same thing again and again gets a hint instead of the same text.
 
+**Language servers, with nothing to set up.** For C#, Go, TypeScript/JavaScript, Python, Shell, JSON, YAML, Rust and
+Zig, FastExec drives the real language server: `code_graph` answers are type-exact, and every `edit_file` comes back
+with the compiler's verdict (`✓ compiles`, or the error with its line) instead of a later build. The first time a
+project needs a server that is not on the machine, FastExec installs the pinned version by itself, in the background,
+into its own folder (no administrator, nothing on PATH); until it is ready, answers fall back to the name index and
+say so. It only needs the language's own toolchain to be there already: Go for `gopls`, Node.js for the TypeScript,
+Python, Shell, JSON and YAML servers, the .NET SDK for C#. See [Language servers](#language-servers).
+
 **Safe, precise editing.** `edit_file` replaces exact text, applies several edits all or nothing, and can replace a
 whole function by name using the syntax tree. It keeps line endings and the file's original encoding, and files are
 written atomically. `read_file` decodes Windows-1252 and UTF-16 text itself.
@@ -253,7 +261,9 @@ small. Other models, other repositories and real sessions will differ; the figur
 your own work with `fastexec monitor`. This round measured build `core-f5d1719`; the release adds one later change
 (compact `dotnet build` and `dotnet test` output, including localized messages), which the round did not measure. A smaller C# follow-up on later builds (only the FastExec arm re-run, against the
 recorded native mean) is described in
-[`benchmark/`](benchmark/README.md#c-follow-up-13-november-2026-build-core-6544137-and-later).## Tools
+[`benchmark/`](benchmark/README.md#c-follow-up-13-november-2026-build-core-6544137-and-later).
+
+## Tools
 
 The assistant sees eight compact tools, plus modules it loads only when needed.
 
@@ -267,6 +277,43 @@ The assistant sees eight compact tools, plus modules it loads only when needed.
 | `code_graph` | Callers, definitions and impact of a change, from an incremental code graph |
 | `job` | Background jobs that outlive the call: start, wait, status, tail, stop |
 | `tool_manage` | Loads extra modules on demand: file operations, session notes, SQL, hosts, Docker |
+
+## Language servers
+
+With a language server, `code_graph` answers come from the compiler (exact, including references the name index
+cannot see, such as a type used as a base class or a generic argument) and each edit is checked right away. Without
+one, FastExec still works and says so in its answer (`by name`).
+
+**Automatic (default).** You do nothing. The first time FastExec works in a project whose server is missing, it
+installs the pinned version below in the background, once, into `~/.fastexec/lsp/<server>`, and the next calls are
+exact. A server it cannot install by itself is reported with the one command that fixes it (for example
+`winget install GoLang.Go` when Go is missing). Turn this off with `"lsp_auto_install": false` in
+`~/.fastexec/config.json` or `FASTEXEC_LSP_AUTO_INSTALL=0`.
+
+| Language | Server (pinned) | Needs on the machine |
+|---|---|---|
+| Go | gopls v0.24.0 | Go |
+| C# | csharp-ls 0.28.0 | .NET SDK 8 or later |
+| TypeScript / JavaScript | typescript-language-server 6.0.3 + TypeScript 5.8.3 | Node.js |
+| Python | pyright 1.1.414 (an existing pylsp also works) | Node.js |
+| Shell | bash-language-server 5.6.0 | Node.js |
+| JSON | vscode-json-language-server 4.10.0 | Node.js |
+| YAML | yaml-language-server 1.17.0 | Node.js |
+| Rust | rust-analyzer 2026-11-09 | nothing (release file, SHA-256 checked) |
+| Zig | zls 0.17.0 (Windows) | nothing (release file, SHA-256 checked) |
+
+A server you already have on PATH is used as it is. Every download comes from the origin shown (the Go module
+proxy, npm, NuGet or the project's GitHub release) and is checked the way that origin checks it.
+
+**By hand.**
+
+```
+fastexec lsp install                 # shows each server (version, size, origin, licence) and asks
+fastexec lsp install --yes --lang go,ts,cs
+fastexec lsp doctor                  # what is installed and what each project would use
+fastexec lsp update                  # move installed servers to the pinned versions
+fastexec lsp remove gopls
+```
 
 ## Check your installation
 
@@ -404,7 +451,9 @@ inside a VPN (WireGuard, Tailscale) or an SSH tunnel.
 
 ## Privacy
 
-- FastExec makes no network connections on its own.
+- FastExec makes no network connections on its own, with one exception you can turn off: when a project needs a
+  language server that is missing, it downloads the pinned server from that server's own origin (see
+  [Language servers](#language-servers)). Set `"lsp_auto_install": false` to stop it.
 - It records usage statistics (tool, duration, size of output, and how much each technique removed) in a local database
   inside its data folder. Nothing is sent anywhere. See `fastexec stats`.
 - To turn the statistics off, set `FASTEXEC_TELEMETRY=0` or `"telemetry": false` in the config file.

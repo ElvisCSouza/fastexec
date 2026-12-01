@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## v0.4.1 - 2026-12-01
+
+- **Language servers install themselves.** On a new machine, the first time a project needs a missing server (gopls,
+  typescript-language-server, pyright, csharp-ls, bash, JSON, YAML, rust-analyzer, zls), FastExec installs the pinned
+  version in the background, once, and the next calls are type-exact; edits get the compiler's verdict right away.
+  Missing toolchains (Go, Node.js, .NET SDK) are named with the command that installs them. Off with
+  `"lsp_auto_install": false` or `FASTEXEC_LSP_AUTO_INSTALL=0`.
+- **.NET runtime without an SDK** is now reported as missing the SDK instead of failing inside `dotnet tool install`.
+- **All edit and check messages in English** (`✓ compiles`, `types not checked`, `late check`, format notes).
+- **Episodic memory only suggests real fixes:** a past fix is offered only for the same program and a similar command,
+  and never for commands run without a project folder.
+- **No machine-specific defaults:** no built-in paths for language servers or the .NET SDK; use `FASTEXEC_LSP_HOME`,
+  `FASTEXEC_LSP_PATH` or `"dotnet_sdk"` in the config file for portable installs.
+
 ## v0.4.0 - 2026-12-01
 
 - **IDE layer:** episodic error→fix memory, a live repository map and multi-file session rollback.
