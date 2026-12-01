@@ -42,6 +42,17 @@ repeated lines are folded and JSON is compacted. Output above a soft cap (about 
 head and tail, because errors and summaries are usually at the end. The full text is saved to a file, and the cut
 message tells the model the exact cheap call to read the part it wants (`read_file` with a pattern or a line range).
 
+**Command-aware compaction, never at the cost of an error.** Some outputs are rebuilt in a shorter form that loses
+nothing: search and compiler/linter lists (`grep -rn`, `rg`, `git grep`, `findstr /s /n`, `ruff`, `mypy`, `gcc`...) are
+grouped by file, or a line repeated in many files is printed once with all its places; a log (`journalctl`, `adb
+logcat`, `docker`/`kubectl logs`, `tail`) shows each repeated message once with how many more times it came and when the
+last one was; `git push`/`pull`/`fetch`/`clone` that worked drop the transfer progress and keep the refs and any link the
+server sent; `dir` drops the volume header and the per-folder counts. A table of per-command filters removes routine
+lines from installs and builds (pip, apt, npm, go get, docker pull/build, make, terraform, ping). These filters only act
+on commands that succeeded, never remove a line that looks like an error or a warning, and never answer with nothing.
+You can add your own (see [Your own output filters](#your-own-output-filters)). Several of these ideas come from
+[rtk](https://github.com/rtk-ai/rtk) (Apache-2.0), reimplemented here.
+
 **Time boxing.** `exec` returns after 45 seconds with whatever the command has printed so far, instead of being killed
 by the client's own 60-second cutoff. Work that takes longer belongs to `job`, which keeps running in the background and
 can be waited on, tailed and stopped.
@@ -503,6 +514,37 @@ something on it ("run `uname -a` on server"). Restart your AI client after editi
 private interface (loopback or VPN), or a firewall rule limited to your own machines. The daemon warns at start when
 it runs without a token on a non-loopback address. Traffic is **not encrypted**: across untrusted networks, put it
 inside a VPN (WireGuard, Tailscale) or an SSH tunnel.
+
+## Your own output filters
+
+Add filters for the tools you run in `~/.fastexec/config.json`, under `"output_filters"`. They are checked before the
+built-in ones, and the first whose `match_command` matches the command is used:
+
+```json
+{
+  "output_filters": [
+    {
+      "name": "my-deploy",
+      "match_command": "^deploy\\.sh\\b",
+      "strip_lines": ["^\\s*uploading ", "^\\s*\\d+% "],
+      "on_empty": "deploy: ok"
+    }
+  ]
+}
+```
+
+| Field | What it does |
+|---|---|
+| `match_command` | Regular expression matched against the command (a leading `cd ... &&` is ignored) |
+| `strip_lines` | Lines matching any of these are removed |
+| `keep_lines` | When given, only lines matching one of these are kept |
+| `replace` | `[{"pattern": "...", "replacement": "..."}]`, applied to every line first |
+| `max_lines` / `tail_lines` | Keep the first / last N lines (the rest is announced, not silently dropped) |
+| `on_empty` | What to answer when nothing is left |
+
+Whatever a filter says, it only runs when the command succeeded (exit code 0) and is not a pipeline, a line that looks
+like an error or a warning is never removed, and an output is never turned into nothing without `on_empty`.
+`FASTEXEC_NO_OUTPUT_FILTER=1` turns every filter off.
 
 ## Privacy
 

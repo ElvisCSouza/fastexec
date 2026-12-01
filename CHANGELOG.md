@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## v0.7.6 - 2026-12-01
+
+Output compaction techniques studied in [rtk](https://github.com/rtk-ai/rtk), reimplemented with FastExec's rule that
+an error is never hidden:
+
+- **Search and diagnostic lists grouped.** `grep -rn`, `rg`, `git grep`, `findstr /s /n` and compiler/linter lists
+  print the path once per file, or a line found in many files once with all its places; a folder shared by every path
+  is printed once on top. Nothing is dropped (on real searches: about 30% smaller).
+- **Repeated log lines folded.** In `journalctl`, `adb logcat`, `docker`/`kubectl logs`, `tail` and other logs, each
+  repeated message is shown once where it first appeared, with how many more times it came and when the last one was.
+- **git push/pull/fetch/clone/commit that worked** drop the transfer progress; refs, links sent by the server (e.g.
+  "create a pull request") and the summary stay. A long per-file list becomes its first lines and a count.
+- **`dir`** drops the volume header, the `.`/`..` entries and the per-folder counts; the final totals stay.
+- **Per-command filters**, built in (pip, apt, npm/pnpm/yarn install, go get, docker pull/build, make,
+  terraform/tofu, ping) and your own in the config file (`"output_filters"`). Each built-in filter carries its own
+  tests. Filters only act on commands that succeeded and are not pipelines, never remove a line that looks like an error
+  or a warning, and never leave the answer empty.
+
 ## v0.7.5 - 2026-12-01
 
 - **Anonymous usage reports.** Once a day, when nothing is running, FastExec sends a small anonymous summary (calls,
