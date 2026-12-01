@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v0.7.7 - 2026-12-01
+
+- **Nothing left out is lost.** When an output is shortened by leaving lines out (per-command filters, git progress,
+  folded log lines, `dir` headers, build/test compaction), the original output is saved to a file (secrets masked,
+  kept 24 hours) and the answer ends with its path and a ready `read_file` call to search it. Before, build/test
+  compaction only offered running the command again with `--raw`, and the v0.7.6 filters offered nothing. Lossless
+  regroupings (search results by file, JSON as a table) do not need it and add nothing, and neither do removals smaller
+  than the pointer line itself (a `dir` header, three lines of git progress).
+
 ## v0.7.6 - 2026-12-01
 
 Output compaction techniques studied in [rtk](https://github.com/rtk-ai/rtk), reimplemented with FastExec's rule that

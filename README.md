@@ -50,7 +50,9 @@ last one was; `git push`/`pull`/`fetch`/`clone` that worked drop the transfer pr
 server sent; `dir` drops the volume header and the per-folder counts. A table of per-command filters removes routine
 lines from installs and builds (pip, apt, npm, go get, docker pull/build, make, terraform, ping). These filters only act
 on commands that succeeded, never remove a line that looks like an error or a warning, and never answer with nothing.
-You can add your own (see [Your own output filters](#your-own-output-filters)). Several of these ideas come from
+Whenever lines are left out (a filter, folded log lines, build/test compaction), the original output is saved to a
+file (secrets masked, kept for 24 hours) and the answer ends with its path and the cheap call to search it, so the
+evidence is still there when a test fails and the agent has to investigate. You can add your own (see [Your own output filters](#your-own-output-filters)). Several of these ideas come from
 [rtk](https://github.com/rtk-ai/rtk) (Apache-2.0), reimplemented here.
 
 **Time boxing.** `exec` returns after 45 seconds with whatever the command has printed so far, instead of being killed
