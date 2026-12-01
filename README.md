@@ -73,6 +73,18 @@ Python, Shell, JSON and YAML servers, the .NET SDK for C#. See [Language servers
 whole function by name using the syntax tree. It keeps line endings and the file's original encoding, and files are
 written atomically. `read_file` decodes Windows-1252 and UTF-16 text itself.
 
+**Shorter answers, too.** Tool output is only half of the bill; the model's own replies are the other half. When
+an AI client connects, FastExec hands it a short set of response rules (answer first, no filler, code, commands, paths
+and errors kept exactly; full sentences for security warnings and irreversible steps). They are on by default; set
+`"concise_output": false` in `~/.fastexec/config.json` to turn them off, or `"concise_level": "ultra"` for the
+shortest form. Clients that ignore server instructions are unaffected.
+
+**Ready-made prompts.** FastExec ships prompts your client lists next to its own commands (in Claude Code:
+`/mcp__fastexec__<name>`): `commit` (terse Conventional Commit), `review` (one line per finding), `compress` (shrink a
+CLAUDE.md or other memory file, keeping a backup), `investigate`, `patch`, `refactor`, `build`, `verify` (working
+methods that keep an agent from guessing, over-editing or over-building) and `terse` (switch a conversation to short
+answers).
+
 **Tools that load on demand.** Only a small core is listed to the model. Specialized modules (file operations, session
 notes, SQL, hosts, Docker) are loaded with `tool_manage` when needed, so their schemas are not paid for on every turn.
 
@@ -223,10 +235,22 @@ fastexec tray         # puts an icon in the notification area (Windows); click i
 
 The window updates live and answers two questions: how much you saved (tokens, estimated cost, time, failed calls
 avoided) and why. It splits the savings by cause (cleaner output, huge output cut, file slices, fewer retries, rescued
-timeouts, a smaller tool list) and shows a "without FastExec" comparison for the same work. Sizes are measured; tokens
-are estimated as bytes ÷ 3.5; items based on an assumption are marked **estimate**. The icon's tooltip shows today's
-total, and its menu can start it with Windows. The window is served only on `127.0.0.1` and reads the local statistics
-database; nothing leaves your computer.
+timeouts, a smaller tool list) and shows a "without FastExec" comparison for the same work. **Details** opens the full
+measurement: measured versus estimated savings by source, side effects of each rule, what is used and the time
+FastExec adds to a command.
+
+How the numbers are counted:
+- **Sizes are measured.** Items that depend on what the model would have done without FastExec are marked
+  **estimate**; reading a slice of a file never counts for more than a plain read would have returned (25,000 tokens).
+- **Tokens per byte are measured on your own sessions.** If you use Claude Code, FastExec reads its local session
+  logs (`~/.claude/projects`) once a day and measures how many tokens the API billed per byte of tool output, and how
+  many later calls re-read each result from the prompt cache. The cost shown uses both. Without those logs it uses
+  2.4 bytes per token, the median measured on real sessions. `fastexec stats --calibrate` runs the measurement now.
+  The logs are only read on your computer; nothing is copied or sent.
+
+The icon's tooltip shows today's total, and its menu can start it with Windows. If the icon closes unexpectedly (or
+the taskbar is not ready at sign-in), FastExec brings it back by itself unless you chose **Quit**. The window is served
+only on `127.0.0.1` and reads the local statistics database; nothing leaves your computer.
 
 ## Does it really save tokens? The benchmark
 We measured it instead of guessing. The same model gets the same tasks twice, once with only Claude Code's native tools
@@ -456,6 +480,8 @@ inside a VPN (WireGuard, Tailscale) or an SSH tunnel.
   [Language servers](#language-servers)). Set `"lsp_auto_install": false` to stop it.
 - It records usage statistics (tool, duration, size of output, and how much each technique removed) in a local database
   inside its data folder. Nothing is sent anywhere. See `fastexec stats`.
+- To count tokens accurately it reads, on your computer only, Claude Code's session logs (`~/.claude/projects`), if
+  present. Turn the statistics off and this stops too.
 - To turn the statistics off, set `FASTEXEC_TELEMETRY=0` or `"telemetry": false` in the config file.
 
 ## Uninstall

@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## v0.5.0 - 2026-12-01
+
+- **Shorter answers by default.** FastExec gives connecting clients a short set of response rules (answer first, no
+  filler; code, commands, paths and errors exact; full sentences for warnings and irreversible steps).
+  `"concise_output": false` turns them off; `"concise_level": "ultra"` is the shortest form.
+- **Ready-made prompts:** `commit`, `review`, `compress` (shrink CLAUDE.md and other memory files, with a backup),
+  `investigate`, `patch`, `refactor`, `build`, `verify` and `terse`.
+- **Accurate counting.** Tokens per byte and prompt-cache re-reads are measured on your own Claude Code session logs
+  (locally, daily; `fastexec stats --calibrate`); the cost of a removed token includes its re-reads. A file slice
+  counts at most what a plain read returns. The savings window has a **Details** section with the full measurement.
+- **Tray icon that stays.** It waits for the taskbar at sign-in, puts itself back if Windows drops it, shows on the
+  taskbar instead of the hidden area once, and is reopened by FastExec if it closes (not after you choose Quit).
+- **C# projects restore themselves** the first time the language server needs them; **pytest** output is compacted
+  like the other test runners.
+- **Fixes:** a late compiler check is delivered only to the conversation that made the edit; past fixes are suggested
+  only for the same program; `stats --measure` and `stats --corpus` are in English.
+
 ## v0.4.1 - 2026-12-01
 
 - **Language servers install themselves.** On a new machine, the first time a project needs a missing server (gopls,
