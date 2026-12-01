@@ -256,10 +256,11 @@ How the numbers are counted:
   The logs are only read on your computer; nothing is copied or sent.
 
 **Stored data.** The **Data** button at the bottom shows what is kept on your computer and lets you change it:
-- the text of each call (command, error, notes) is kept for 14 days by default (7, 14, 30 or 90), then erased;
+- the text of each call (command, error, notes, and its output: what the command printed and what the model
+  received, compressed in `outputs.db`) is kept for 14 days by default (7, 14, 30 or 90), then erased;
 - the numbers of each call (sizes, time, result, no text) are kept for 180 days, then folded into one summary per day;
 - the daily summary is kept forever (a few hundred bytes a day), so "All time" stays right;
-- **Keep the command text** off stores only tool, machine and sizes, and erases the text already stored.
+- **Keep the text** off stores only tool, machine and sizes (no command, no output), and erases the text already stored.
 
 The cleanup runs every day at 03:00 (or soon after the computer wakes up if it was off). The live view only reads what
 is already stored. The same settings live in the config file as `"retention_days"` and `"keep_command_text"`.

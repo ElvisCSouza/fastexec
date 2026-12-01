@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.7.3 - 2026-12-01
+
+- **Every call's output in the window.** Opening a call (live view or "Where it comes from") shows the output as the
+  command printed it next to the exact text the model received. The texts are kept on your computer only, masked for
+  secrets, compressed in a file of their own (`outputs.db`) and erased with the call detail (14 days by default).
+  "Keep the text" off in Data stores none (and erases what is there).
+
 ## v0.7.2 - 2026-12-01
 
 - The savings window is served by the tray icon; when FastExec is updated, the icon now restarts itself (as soon as
