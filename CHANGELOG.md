@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v0.7.8 - 2026-12-02
+
+- **The live map shows each app's sessions.** Clicking an AI app in the live map opens a column with the
+  conversations that app ran in the last 24 h, one node each, and clicking one narrows the calls to that session.
+  FastExec already recorded the conversation id some clients send (Antigravity, OpenCode/Codex) as `conversation`;
+  this only draws it. Clients that send no id (Claude Desktop) show no sessions: their conversations and sub-agents
+  cannot be told apart.
+
 ## v0.7.7 - 2026-12-01
 
 - **Nothing left out is lost.** When an output is shortened by leaving lines out (per-command filters, git progress,
