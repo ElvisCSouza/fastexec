@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.8.9 - 2026-12-03
+
+- **Broader AI client auto-detection & setup.** `fastexec setup`, `fastexec doctor`, and the graphical wizard now also detect, register, verify, and undo **VS Code / Copilot** (`servers` in `mcp.json`), **Windsurf** (`~/.codeium/windsurf/mcp_config.json`), and **OpenCode** (`~/.config/opencode/opencode.json`), and auto-create empty MCP configs when Cursor, Antigravity, Windsurf, or VS Code folders exist without a config file yet.
+- **Clearer "fully quit & reopen" instruction after setup.** Both the setup wizard and CLI now explicitly remind users to fully close and reopen their AI apps (including right-clicking the Claude Desktop tray icon → **Quit**, since clicking **X** only minimizes it).
+- **Fixed ` ×2` inflation on trailing blank lines.** Consecutive empty/whitespace-only lines in `cleanOutput` now collapse to a single blank line instead of appending ` ×N` (which previously added 4 UTF-8 bytes to replace a 2-byte newline).
+
 ## v0.8.8 - 2026-12-03
 
 - **Auto-update no longer blocked all day by long-running jobs or laptop sleep.** When a newer release is available while background dev servers (`dotnet run`, `adb`, watchers, etc.) keep `daemon.Idle()` false, the updater now swaps the verified binaries on disk safely without interrupting running jobs and defers the daemon restart until the daemon becomes idle (or the next reboot/launch). Both the update and usage loops also use wall-clock checks so laptop sleep/hibernate never freezes their timers.
