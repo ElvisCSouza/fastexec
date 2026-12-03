@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.8.6 - 2026-12-03
+
+- **Claude Code `--deny-native` / `--allow-native` via cross-platform `PreToolUse` hook.** `fastexec setup --deny-native` installs a zero-dependency `fastexec hook claude-pretool` handler in `~/.claude/settings.json` that redirects Claude Code's built-in `Bash`, `Read`, `Edit`, `MultiEdit`, `Write`, `Grep`, and `Glob` to their FastExec equivalents with short guidance (while automatically allowing `.pdf` and `.ipynb` reads natively and preserving any existing user hooks). Reversible anytime with `fastexec setup --allow-native` and reported by `fastexec doctor`.
+
 ## v0.8.5 - 2026-12-03
 
 - **Accurate net savings accounting (no phantom savings when footers inflate output).** MCP telemetry now reconciles measured savings (`clean`, `shrink`, `cut`, `group`, `readcap`) against the exact final payload sent to the model: if footers, hints, or auto-remediation notes make the final output larger than or equal to the original, the saving is dropped; if they partially offset it, `size_after` and `bytes` are adjusted to the true net gain.
