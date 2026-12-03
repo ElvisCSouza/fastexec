@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.9.4 - 2026-12-03
+
+- **Anti-drift `UserPromptSubmit` hook for Claude Code (`fastexec hook claude-prompt`).** Installed alongside `PreToolUse` via `fastexec setup --deny-native` (and cleanly removed by `--allow-native`), injecting a ~18-token turn-suffix style reminder (normal/lite/ultra, respecting `concise_output: false`, `"stop caveman"`, and `"normal mode"`) without invalidating the prompt-cache prefix.
+- **Instruction-file bloat audit in `fastexec context`.** Now scans `~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`, `~/.config/opencode/AGENTS.md`, `~/.codex/AGENTS.md`, and workspace `CLAUDE.md`/`AGENTS.md`/`GEMINI.md`, flagging files > 2 KB paid on every turn and pointing to the `compress` MCP prompt.
+
 ## v0.9.3 - 2026-12-03
 
 - **Chain of Draft (CoD), Code-First, anti-sycophancy, and anti-ambiguity in MCP `initialize` instructions.** Default (`normal`), `lite`, and `ultra` concise instructions now direct models to reason in terse notes (`file:line -> cause -> fix`), show changed lines instead of whole files or echoed tool output, avoid flattery/hedging, challenge flawed premises directly, and ask one direct question when critical requirements are missing.
