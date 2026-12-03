@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.8.7 - 2026-12-03
+
+- **Faster automatic updates.** The background updater now runs its first check 2 minutes after daemon startup (down from 10 minutes) and re-checks every 4 hours (down from 24 hours), so short sessions and long-running daemons pick up fixes promptly.
+- **Same-day anonymous usage snapshots.** Anonymous usage reporting now sends an initial check 2–5 minutes after startup (down from 30–90 minutes) and includes a partial snapshot of the current UTC day on fresh installs, version upgrades, or every 6 hours (strictly within the server's 4/day limit).
+
 ## v0.8.6 - 2026-12-03
 
 - **Claude Code `--deny-native` / `--allow-native` via cross-platform `PreToolUse` hook.** `fastexec setup --deny-native` installs a zero-dependency `fastexec hook claude-pretool` handler in `~/.claude/settings.json` that redirects Claude Code's built-in `Bash`, `Read`, `Edit`, `MultiEdit`, `Write`, `Grep`, and `Glob` to their FastExec equivalents with short guidance (while automatically allowing `.pdf` and `.ipynb` reads natively and preserving any existing user hooks). Reversible anytime with `fastexec setup --allow-native` and reported by `fastexec doctor`.
