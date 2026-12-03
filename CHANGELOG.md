@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## v0.7.9 - 2026-12-02
+
+- **The live map's session column, laid out right.** Opening an app in the live map now reflows the map (apps →
+  sessions → FastExec → machines) instead of stacking the sessions over the core node; each session is labelled by
+  recency, and the busiest four are shown.
+- **The code graph keeps itself in shape.** The nightly cleanup now also drops dead indexes: a repository no longer
+  on disk (only when its volume is still present, so an unplugged drive or a missing share erases nothing) and a
+  stale temp/scratch folder untouched for 7 days. `fastexec graph prune` runs it by hand.
+- **More calls to the code graph.** A search for a bare symbol name now comes back with a hint pointing to
+  `code_graph` (`callers`/`impact`) instead of reading files, and broad searches mention it too.
+
 ## v0.7.8 - 2026-12-02
 
 - **The live map shows each app's sessions.** Clicking an AI app in the live map opens a column with the
