@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.8.5 - 2026-12-03
+
+- **Accurate net savings accounting (no phantom savings when footers inflate output).** MCP telemetry now reconciles measured savings (`clean`, `shrink`, `cut`, `group`, `readcap`) against the exact final payload sent to the model: if footers, hints, or auto-remediation notes make the final output larger than or equal to the original, the saving is dropped; if they partially offset it, `size_after` and `bytes` are adjusted to the true net gain.
+- **Leaner build compaction with net-gain guard.** Build/test compaction (`go test`, `dotnet build`, `npm test`, `tsc`, `cargo`) now uses a shorter footer, skips compaction when `body + footer` would not be smaller than raw output, and omits the spill-file footer when it would erase the net byte savings.
+
 ## v0.8.4 - 2026-12-03
 
 - **Tray "Open savings window" always works.** Clicking the tray icon or **Open savings window** now restores and focuses an already-open/minimized Monitor window via Win32 `EnumWindows`/`SetForegroundWindow`; if no visible window is found (e.g. hidden tab or stale SSE connection), it opens a fresh window instead of silently doing nothing. Monitor SSE also exits immediately on write error so stale clients never linger.
