@@ -12,6 +12,7 @@ machine; only an anonymous daily usage summary does (counts and timings, [detail
 - [Install](#install): [let Claude Desktop do it](#paste-this-prompt-into-claude-desktop), or [run the installer](#install-with-the-installer-about-one-minute)
 - [See what it saves you](#see-what-fastexec-saves-you), [the benchmark](#does-it-really-save-tokens-the-benchmark)
 - [Tools](#tools), [privacy](#privacy), [updates](#updates), [uninstall](#uninstall)
+- For LLMs & coding agents: [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt)
 
 ## What it is
 

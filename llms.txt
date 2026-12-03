@@ -1,0 +1,21 @@
+# FastExec
+
+> All-in-one MCP server and execution runtime (single static Go binary) for AI coding agents (Claude Code, Claude Desktop, OpenCode, Cursor, Antigravity). Combines semantic code navigation (incremental SQLite code graph + optional LSP), token-frugal file/shell tools (output cleaning, lossless TOON compaction, redacted spill), instant Layer 1 syntax validation, background jobs, low-latency remote execution (`server-exec` in Zig), and a local-only live observability monitor.
+
+FastExec exposes 8 compact core tools (~6 KB total schema, byte-for-byte deterministic for provider prompt caching) plus 5 on-demand modules callable via `tool_manage(action="call")` without mutating `tools/list`.
+
+## Core Documentation
+
+- [README](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/README.md): Overview, installation (`fastexec setup` / installer), core tools, language servers, remote hosts, privacy, and monitor usage.
+- [Full LLM Reference](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/llms-full.txt): Single-fetch technical reference covering architecture, all 8 core tools + 5 on-demand modules, output compaction (including TOON), Layer 1 syntax validators, prompt-cache stability, security model, and monitor endpoints.
+- [Changelog](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/CHANGELOG.md): Version-by-version release history up to v0.8.4.
+
+## Benchmarks & Evidence
+
+- [Benchmark Summary](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/benchmark/README.md): Methodology, tasks, and measured token/time results comparing FastExec vs native tools.
+- [Detailed Report (PT-BR)](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/benchmark/report.pt.md): Full benchmark breakdown and per-task analysis.
+
+## Optional
+
+- [License](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/LICENSE.md): Licensing terms.
+- [Releases](https://github.com/ElvisCSouza/fastexec/releases): Signed release binaries (`release.txt` + ed25519 signature + `SHA256SUMS`) for Windows, Linux, and macOS.

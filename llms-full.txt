@@ -1,0 +1,63 @@
+# FastExec — Complete Technical Reference for LLMs (v0.8.4)
+
+> Single static Go binary MCP server + CLI that replaces fragmented shell, LSP, and code-graph MCP servers for Claude Code, Claude Desktop, OpenCode, Cursor, and Antigravity.
+
+## 1. Architecture
+
+- **Local daemon + STDIO MCP proxies:** AI clients spawn `fastexec` over MCP STDIO; calls forward to a resident local daemon (`127.0.0.1:9146`) for sub-5 ms overhead (median ~2 ms, p95 ~6 ms).
+- **Remote daemon (`server-exec`, Zig 0.13):** optional lightweight binary on Linux/Windows hosts over pooled TCP (`:9142`, ~2–4 ms LAN latency) with token authentication.
+- **Local SQLite storage (`<data_dir>`):**
+  - `fastexec.db`: per-call telemetry (`audit` + `saving` tables), WAL mode, bounded DSN `cache_size=-2048` and `wal_autocheckpoint=1000`.
+  - `outputs.db`: compressed raw vs delivered outputs for local inspection (configurable retention, default 14 days, can be turned off).
+  - `graph.db`: incremental per-repository code graph (`code_meta`, `code_files`, `code_symbols`, `code_edges`).
+- **Local-only Monitor (`127.0.0.1:9149`):** embedded web dashboard served only on localhost with random per-machine token (`~/.fastexec/monitor.token`). Nothing is exposed to the network.
+
+## 2. Prompt-Cache & Context Efficiency
+
+- **8 core tools (~6 KB total schema):** `tools/list` and MCP `initialize` `instructions` are tested byte-for-byte deterministic (`TestPromptCachePrefixStability`, `TestToolsListSizeCore`), keeping provider prompt caches warm across multi-turn sessions.
+- **No mid-session schema churn:** 5 optional modules (`files`, `handoff`, `sql`, `hosts`, `docker`) can be invoked directly via `tool_manage(action="call", module=..., tool=..., params=...)` without mutating `tools/list`.
+- **MCP `initialize` onboarding + optional concise mode:** sends a compact semantic workflow guide (`code_graph` -> `code_outline` -> `read_file` -> `edit_file`), optionally paired with `concise_output` (`normal` or `ultra`).
+- **Lossless TOON compaction:** `sql` (SQLite/DuckDB), `docker_ps`, uniform JSON arrays (`[...]`), and JSONL/NDJSON streams (`slog`, `journalctl -o json`) are encoded in TOON (`rows[N]{col1,col2}:`), cutting ~30–55% of tokens vs JSON with 100% fidelity.
+- **Redacted spill:** outputs exceeding size caps are cut to head + tail while the full redacted output (secrets masked) is saved to a local spill file readable on demand via `read_file`.
+
+## 3. Tool Surface
+
+### Core Tools (8)
+1. `code_graph(action="callers"|"def"|"impact"|"index", repo_path, symbol|target, max?, depth?)`: incremental local repo graph; LSP-exact for Go/TS/C# when language server is installed, else by name.
+2. `code_outline(path, symbol?, host?, max?)`: file declarations (`L<line>: <signature>`) or repo-wide declaration search in one call.
+3. `read_file(path, symbol?|ranges?|start_line/end_line?|pattern?|query?|offset/limit?, host?, context?)`:
+   - File slices, AST symbol extraction, BM25 section search, regex filter.
+   - Passing a local directory + `pattern` runs a pure-Go search skipping `.git`/`node_modules`/vendor/binaries (grouped per file, no shell spawn).
+   - Reading `.png`/`.jpg`/`.jpeg`/`.webp`/`.gif` (<= 10 MB) returns official MCP `{type: "image", data, mimeType}` blocks.
+4. `edit_file(path, target+replacement | edits:[...] | symbol+position, host?)`: exact replacement, atomic multi-hunk batch, or AST symbol edit; preserves LF/CRLF and encoding (UTF-8, Windows-1252, UTF-16).
+5. `write_file(path, content, overwrite?, atomic?, host?)`: creates files safely (refuses overwriting non-empty files unless `overwrite: true`).
+6. `exec(command | argv, cwd?, host?, input?, timeout_ms?)`: builds, tests, git writes, remote ops; 45 s default sync cap with full process-tree cleanup (Windows Job Objects / systemd scopes). Auto-remediates `cat`->`read_file`, `ls`->`file_ops`, symbol `grep`/`rg`/`git grep`->`code_graph` (`--raw` escape), Unix lines on Windows->bash/pwsh, and repeated identical outputs (dedup).
+7. `job(action="start"|"wait"|"status"|"list"|"tail"|"stop", ...)`: persistent background jobs for >30 s commands or dev servers (`start` supports `await=true`).
+8. `tool_manage(action="search"|"list"|"enable"|"disable"|"call", ...)`: access on-demand modules (`files`, `handoff`, `sql`, `hosts`, `docker`).
+
+### On-Demand Modules (5)
+- `files` (`file_ops`): `list`, `copy`, `move`, `delete`, `mkdir` without a shell.
+- `handoff`: deterministic session handoff notes (`save`, `latest`, `search`, `list`), no LLM, secrets redacted.
+- `sql`: local/remote SQLite and local DuckDB analytic sessions returning lossless TOON.
+- `hosts`: `ping`, `get_file`, `put_file` (chunked atomic transfer).
+- `docker`: `docker_ps` (TOON) and `docker_logs`.
+
+## 4. Instant Validation on Write & Edit (Layer 1 + Layer 2)
+
+Every `write_file` and `edit_file` validates the **whole resulting file** and reports only newly introduced errors:
+- **Layer 1 (in-process / best-effort toolchain, milliseconds):** `.go`, `.cs` (Roslyn), `.json`, `.yml`/`.yaml`, `.xml`/`.svg`/`.csproj`/`.xaml`/`.plist`, `.toml`, `.css`, `.html`/`.htm` (inline `<style>`, JSON `<script>`, and JS `<script>` ignoring `{{...}}` templates), `.sql` (SQLite syntax only), `.js`/`.ts`/`.tsx`, `.py`, `.sh`/`.bash`, `.ps1`, `.zig`.
+- **Layer 2 (optional LSPs, installed only with user consent via `fastexec lsp install`):** `gopls`, `csharp-ls`, `typescript-language-server`, `pyright`, `rust-analyzer`, `zls` — pinned versions under `<data_dir>/lsp/`, never added to system `PATH`.
+
+## 5. Monitor & Telemetry
+
+- `fastexec monitor` / `fastexec tray`: local-only dashboard (`127.0.0.1:9149`) with:
+  - **Tokens / Cost / Time / Failures avoided:** separates `measured` vs `estimate`, calibrated per session.
+  - **Graph view (`/api/graph`, `/api/graph/repos`, `/api/graph/map`):** semantic adoption % vs local `grep`, missed opportunities, and paginated collapsible list of every indexed repository graph (lazy single-SVG mount, LRU cache of 6 repos, live pulse animation).
+  - **Live map:** real-time apps -> sessions -> hosts view.
+- `fastexec stats --measure`: reports measured vs estimated tokens, harm signals (`retry_after_cut`, `raw_flag`, `repeated_hint`), and per-call overhead.
+
+## 6. Security & Privacy Model
+
+- **Local execution:** runs with the user's OS permissions; includes `broadScan` protection (blocks recursive `/` or `C:\` scans), `deploy_guard` (configurable protected paths/hosts), `session_tx` rollback snapshots, and regex-based secret redaction before writing spill files or handoff notes.
+- **Release integrity:** binaries ship with `SHA256SUMS` and ed25519-signed `release.txt`.
+- **Privacy:** commands, files, and outputs stay local. Telemetry can be disabled via `"telemetry": false` or `FASTEXEC_TELEMETRY=0`.
