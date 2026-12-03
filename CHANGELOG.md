@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.9.7 - 2026-12-03
+
+- **Visual Pessimistic / Base / Optimistic range on the hero ring & chart.** The main Monitor ring now renders a dual-layer arc (solid bright green = proven measured floor, soft green = estimated ceiling) with `piso X%` inside the ring and 3 range pills; the Tokens chart adds a dotted **pessimistic (measured)** curve, dual-shaded band, and 3 full-width range cards.
+
 ## v0.9.6 - 2026-12-03
 
 - **Monitor Settings UX copy:** Explained the concrete value of auto-installing LSPs (instant compile/type validation on `edit_file`, cascade renames across files, and type-exact `callers`/`def` in `code_graph`) and clarified that concise-mode toggles apply immediately on the next tool call without restarting AI apps.
