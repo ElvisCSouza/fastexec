@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.9.3 - 2026-12-03
+
+- **Chain of Draft (CoD), Code-First, anti-sycophancy, and anti-ambiguity in MCP `initialize` instructions.** Default (`normal`), `lite`, and `ultra` concise instructions now direct models to reason in terse notes (`file:line -> cause -> fix`), show changed lines instead of whole files or echoed tool output, avoid flattery/hedging, challenge flawed premises directly, and ask one direct question when critical requirements are missing.
+- **New `lite` concise level (`concise_level: "lite"`).** Keeps normal grammar while enforcing zero ceremony/sycophancy, <=3-sentence explanations, and CoD + Code-First (also available via the `terse` MCP prompt).
+
 ## v0.9.2 - 2026-12-03
 
 - **Dart LSP (`dart language-server`) in the LSP catalog.** Flutter/Dart projects with `pubspec.yaml` now automatically discover the built-in `dart language-server --protocol=lsp` from the Dart/Flutter SDK for exact diagnostics and semantic navigation (`fastexec lsp doctor`).
