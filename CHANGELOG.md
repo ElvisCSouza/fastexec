@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.8.2 - 2026-12-03
+
+- **Lossless TOON (Token-Oriented Object Notation) for tabular outputs.** `sql` (SQLite local/remote and DuckDB), `docker_ps`, and uniform JSON arrays in `exec` (`shrinkJSONTable`) now emit compact TOON (`rows[N]{col1,col2}:`) instead of repeating keys on every row, cutting ~30–55% of tokens while recording real savings in `CatShrink`.
+
 ## v0.8.1 - 2026-12-03
 
 - **Broader nudge coverage for shell workarounds.** `detectNudge` now catches inline Python/Node SQLite/DuckDB scripts (`import sqlite3`, `duckdb.connect`), `docker ps` / `docker logs`, inline file read/write scripts (`open(...).read()/write()`, `readFileSync`/`writeFileSync`), and `wsl` `grep`/`rg` on Windows mounts (`/mnt/[a-z]/`), returning short, ready-to-run tool calls instead.
