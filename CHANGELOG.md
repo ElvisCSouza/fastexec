@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.9.6 - 2026-12-03
+
+- **Monitor Settings UX copy:** Explained the concrete value of auto-installing LSPs (instant compile/type validation on `edit_file`, cascade renames across files, and type-exact `callers`/`def` in `code_graph`) and clarified that concise-mode toggles apply immediately on the next tool call without restarting AI apps.
+
 ## v0.9.5 - 2026-12-03
 
 - **Monitor — Settings panel (`/api/settings`).** Configure `concise_output`, `concise_level` (`Lite | Normal | Ultra`), `auto_update` (`Install | Notify | Off`), and `lsp_auto_install` directly from the local Monitor UI (PT/EN), with env-var override indicators.
