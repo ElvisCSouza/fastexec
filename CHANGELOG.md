@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.9.8 - 2026-12-03
+
+- **Restored clean Monitor ring & chart.** Removed the pessimistic/base/optimistic visual overlays from the hero ring and Tokens chart (the `Range` line remains available in CLI `fastexec stats --measure`).
+
 ## v0.9.7 - 2026-12-03
 
 - **Visual Pessimistic / Base / Optimistic range on the hero ring & chart.** The main Monitor ring now renders a dual-layer arc (solid bright green = proven measured floor, soft green = estimated ceiling) with `piso X%` inside the ring and 3 range pills; the Tokens chart adds a dotted **pessimistic (measured)** curve, dual-shaded band, and 3 full-width range cards.
