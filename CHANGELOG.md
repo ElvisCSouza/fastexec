@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.8.3 - 2026-12-03
+
+- **Directory text search inside `read_file`.** Passing a directory to `read_file(path=<dir>, pattern=<regex>)` runs a pure-Go search skipping `.git`, `node_modules`, `vendor`, binaries, and images, grouped by file (`L<n>: ...`) with zero extra schema tools.
+- **Native MCP image content blocks in `read_file`.** Reading `.png`, `.jpg`, `.jpeg`, `.webp`, or `.gif` (up to 10 MB) now returns an official MCP `{type: "image", data, mimeType}` block instead of corrupted binary text.
+- **Lossless JSONL/NDJSON → TOON compaction.** `shrinkJSONTable` now also compacts uniform or semi-uniform JSONL streams (e.g. `slog`, `journalctl -o json`, >= 4 lines) into TOON (`rows[N]{col1,col2,...}:`).
+
 ## v0.8.2 - 2026-12-03
 
 - **Lossless TOON (Token-Oriented Object Notation) for tabular outputs.** `sql` (SQLite local/remote and DuckDB), `docker_ps`, and uniform JSON arrays in `exec` (`shrinkJSONTable`) now emit compact TOON (`rows[N]{col1,col2}:`) instead of repeating keys on every row, cutting ~30–55% of tokens while recording real savings in `CatShrink`.
