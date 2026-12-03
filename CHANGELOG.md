@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.9.1 - 2026-12-03
+
+- **Tighter PowerShell nudge matching.** PowerShell/cmd hints (`Get-Content`, `Select-String`, `findstr`, `Get-ChildItem -Recurse`, `type`) now require an actual PowerShell/cmd stage and skip `git commit`, `fastexec handoff`, `gh`, and `echo`, eliminating false positives on quoted text arguments.
+
 ## v0.9.0 - 2026-12-03
 
 - **Dart & Flutter support across `code_outline`, `code_graph`, and build compaction.** Added `.dart` language scanning (`class`, `mixin`, `extension`, `enum`, `typedef`, methods/functions, imports/exports/parts) and `flutter`/`dart` (`test`, `analyze`, `build`, `compile`, `pub`) output compaction preserving all `.dart:line` diagnostics.
