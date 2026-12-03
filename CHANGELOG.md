@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.8.8 - 2026-12-03
+
+- **Auto-update no longer blocked all day by long-running jobs or laptop sleep.** When a newer release is available while background dev servers (`dotnet run`, `adb`, watchers, etc.) keep `daemon.Idle()` false, the updater now swaps the verified binaries on disk safely without interrupting running jobs and defers the daemon restart until the daemon becomes idle (or the next reboot/launch). Both the update and usage loops also use wall-clock checks so laptop sleep/hibernate never freezes their timers.
+- **Anonymous usage reports no longer wait for `daemon.Idle()`.** Sending a 1 KB gzip summary never restarts the daemon or touches running jobs, so reports now go out on schedule even when long-running jobs are active.
+
 ## v0.8.7 - 2026-12-03
 
 - **Faster automatic updates.** The background updater now runs its first check 2 minutes after daemon startup (down from 10 minutes) and re-checks every 4 hours (down from 24 hours), so short sessions and long-running daemons pick up fixes promptly.
