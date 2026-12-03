@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v0.8.4 - 2026-12-03
+
+- **Tray "Open savings window" always works.** Clicking the tray icon or **Open savings window** now restores and focuses an already-open/minimized Monitor window via Win32 `EnumWindows`/`SetForegroundWindow`; if no visible window is found (e.g. hidden tab or stale SSE connection), it opens a fresh window instead of silently doing nothing. Monitor SSE also exits immediately on write error so stale clients never linger.
+- **Instant syntax validation on write/edit for more formats.** Added zero-dependency Layer 1 validation for `.xml`/`.svg`/`.csproj`/`.xaml`/`.plist`, `.toml`, `.css`, `.html` (`<style>`, `<script type="application/json">`, and JS `<script>` skipping template `{{...}}`), and `.sql` (SQLite syntax errors only, ignoring `no such table`), plus fixed new-file validation in `write_file` for `.json`/`.yaml`.
+
 ## v0.8.3 - 2026-12-03
 
 - **Directory text search inside `read_file`.** Passing a directory to `read_file(path=<dir>, pattern=<regex>)` runs a pure-Go search skipping `.git`, `node_modules`, `vendor`, binaries, and images, grouped by file (`L<n>: ...`) with zero extra schema tools.
