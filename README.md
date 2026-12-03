@@ -23,7 +23,7 @@ cmd.exe. Every one of those mistakes costs tokens (money), time and, in long ses
 
 FastExec replaces those hands — and removes the need to stack separate shell, LSP, and code-graph MCP servers — with one static Go binary built around four ideas:
 
-1. **Say less.** The model only sees what it needs: cleaned output, slices (`ranges`, `pattern`, `symbol`, `query`) instead of whole files, and outlines or graph lookups instead of walls of code.
+1. **Say less.** The model only sees what it needs: cleaned output, lossless **TOON** (`rows[N]{col1,col2}:`) for tabular data (`sql`, `docker_ps`, uniform JSON arrays in `exec`), slices (`ranges`, `pattern`, `symbol`, `query`) instead of whole files, and outlines or graph lookups instead of walls of code.
 2. **Navigate semantically.** Built-in incremental per-repo code graph (`code_graph`, `code_outline`) plus optional real language servers (`gopls`, `csharp-ls`, `typescript-language-server`, `pyright`, `rust-analyzer`, `zls`) and instant post-edit diagnostics on `edit_file`/`write_file`.
 3. **Fail less & keep caches warm.** Common shell workarounds are fixed on the spot or answered with ready-to-call hints; only 8 compact core tools (~6 KB schema) load up front and stay byte-for-byte deterministic for provider prompt caching.
 4. **Never hang.** Calls always come back, with partial output if needed, and long work moves to background jobs.
