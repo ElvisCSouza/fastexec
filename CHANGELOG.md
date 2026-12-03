@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v0.9.0 - 2026-12-03
+
+- **Dart & Flutter support across `code_outline`, `code_graph`, and build compaction.** Added `.dart` language scanning (`class`, `mixin`, `extension`, `enum`, `typedef`, methods/functions, imports/exports/parts) and `flutter`/`dart` (`test`, `analyze`, `build`, `compile`, `pub`) output compaction preserving all `.dart:line` diagnostics.
+- **Gradle & Maven build compaction.** `gradle`/`gradlew`/`mvn`/`mvnw` outputs now drop progress chatter (`> Task :`, `[INFO]` boilerplate) while keeping every error, warning, and final build verdict.
+- **PowerShell CLIXML cleaner & `journalctl` prefix compaction.** `#< CLIXML <Objs...>` stderr blobs from Windows PowerShell are decoded into clean human error lines (~85–95% smaller), and `journalctl` logs with >= 5 lines from the same `host unit[pid]:` deduplicate the repeated prefix into a single header line.
+- **PowerShell nudges in `exec`.** Added concise hints steering `Get-Content`/`type C:\...`, `Select-String`/`findstr`, and recursive `Get-ChildItem` to `read_file`, `code_graph`, and `file_ops`.
+- **More `edit_file` parameter aliases.** `old_text`/`new_text` and `old`/`new` now work both at top level and inside `edits: [...]` batches, eliminating unnecessary parameter-name retries across LLMs.
+- **Remote Windows hosts supported for file operations.** Hosts configured with `"os": "windows"` or a Windows `cwd`, as well as ad-hoc IP/DNS targets, are no longer blocked as Linux when passing `C:\...` paths to `get_file`/`put_file`/`read_file`.
+
 ## v0.8.9 - 2026-12-03
 
 - **Broader AI client auto-detection & setup.** `fastexec setup`, `fastexec doctor`, and the graphical wizard now also detect, register, verify, and undo **VS Code / Copilot** (`servers` in `mcp.json`), **Windsurf** (`~/.codeium/windsurf/mcp_config.json`), and **OpenCode** (`~/.config/opencode/opencode.json`), and auto-create empty MCP configs when Cursor, Antigravity, Windsurf, or VS Code folders exist without a config file yet.
