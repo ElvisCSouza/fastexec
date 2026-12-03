@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.9.2 - 2026-12-03
+
+- **Dart LSP (`dart language-server`) in the LSP catalog.** Flutter/Dart projects with `pubspec.yaml` now automatically discover the built-in `dart language-server --protocol=lsp` from the Dart/Flutter SDK for exact diagnostics and semantic navigation (`fastexec lsp doctor`).
+- **Directory grouping for large `git status --short` / `--porcelain` outputs.** When a short git status lists 30+ paths and grouping yields net byte savings, paths are grouped by directory (`dir/ (N): M:a.dart ??:b.dart`) without hiding any file (`--raw` returns the original lines).
+- **Pure-Go `.pdf` text extraction in `read_file`.** Reading local `.pdf` files (<= 10 MB) extracts plain text from uncompressed and `FlateDecode` streams with `start_line`/`end_line` slicing and `pattern` search, zero external dependencies.
+- **Updated LLM documentation.** Synced `llms.txt` and `llms-full.txt` through `v0.9.2`.
+
 ## v0.9.1 - 2026-12-03
 
 - **Tighter PowerShell nudge matching.** PowerShell/cmd hints (`Get-Content`, `Select-String`, `findstr`, `Get-ChildItem -Recurse`, `type`) now require an actual PowerShell/cmd stage and skip `git commit`, `fastexec handoff`, `gh`, and `echo`, eliminating false positives on quoted text arguments.

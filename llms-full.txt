@@ -1,6 +1,6 @@
-# FastExec — Complete Technical Reference for LLMs (v0.8.4)
+# FastExec — Complete Technical Reference for LLMs (v0.9.2)
 
-> Single static Go binary MCP server + CLI that replaces fragmented shell, LSP, and code-graph MCP servers for Claude Code, Claude Desktop, OpenCode, Cursor, and Antigravity.
+> Single static Go binary MCP server + CLI that replaces fragmented shell, LSP, and code-graph MCP servers for Claude Code, Claude Desktop, OpenCode, Cursor, VS Code / Copilot, Windsurf, and Antigravity.
 
 ## 1. Architecture
 
@@ -29,9 +29,10 @@
    - File slices, AST symbol extraction, BM25 section search, regex filter.
    - Passing a local directory + `pattern` runs a pure-Go search skipping `.git`/`node_modules`/vendor/binaries (grouped per file, no shell spawn).
    - Reading `.png`/`.jpg`/`.jpeg`/`.webp`/`.gif` (<= 10 MB) returns official MCP `{type: "image", data, mimeType}` blocks.
-4. `edit_file(path, target+replacement | edits:[...] | symbol+position, host?)`: exact replacement, atomic multi-hunk batch, or AST symbol edit; preserves LF/CRLF and encoding (UTF-8, Windows-1252, UTF-16).
+   - Reading `.pdf` (<= 10 MB, local) extracts plain text (uncompressed and FlateDecode streams) with line slicing and `pattern` search.
+4. `edit_file(path, target+replacement | edits:[...] | symbol+position, host?)`: exact replacement, atomic multi-hunk batch (accepts `old_text`/`new_text`/`old_string`/`new_string` aliases), or AST symbol edit; preserves LF/CRLF and encoding (UTF-8, Windows-1252, UTF-16).
 5. `write_file(path, content, overwrite?, atomic?, host?)`: creates files safely (refuses overwriting non-empty files unless `overwrite: true`).
-6. `exec(command | argv, cwd?, host?, input?, timeout_ms?)`: builds, tests, git writes, remote ops; 45 s default sync cap with full process-tree cleanup (Windows Job Objects / systemd scopes). Auto-remediates `cat`->`read_file`, `ls`->`file_ops`, symbol `grep`/`rg`/`git grep`->`code_graph` (`--raw` escape), Unix lines on Windows->bash/pwsh, and repeated identical outputs (dedup).
+6. `exec(command | argv, cwd?, host?, input?, timeout_ms?)`: builds, tests, git writes, remote ops; 45 s default sync cap with full process-tree cleanup (Windows Job Objects / systemd scopes). Compacts build/test output (`go`, `dotnet`, `npm`/`jest`/`vitest`, `tsc`, `cargo`, `pytest`, `flutter`/`dart`, `gradle`/`mvn`), decodes PowerShell `#< CLIXML` stderr, strips repeated `journalctl` prefixes, groups large recursive listings and `git status --short` by directory, and reconciles measured savings against the exact final payload sent to the model. Auto-remediates `cat`->`read_file`, `ls`->`file_ops`, symbol `grep`/`rg`/`git grep`->`code_graph` (`--raw` escape), Unix lines on Windows->bash/pwsh, and repeated identical outputs (dedup).
 7. `job(action="start"|"wait"|"status"|"list"|"tail"|"stop", ...)`: persistent background jobs for >30 s commands or dev servers (`start` supports `await=true`).
 8. `tool_manage(action="search"|"list"|"enable"|"disable"|"call", ...)`: access on-demand modules (`files`, `handoff`, `sql`, `hosts`, `docker`).
 
@@ -45,10 +46,16 @@
 ## 4. Instant Validation on Write & Edit (Layer 1 + Layer 2)
 
 Every `write_file` and `edit_file` validates the **whole resulting file** and reports only newly introduced errors:
-- **Layer 1 (in-process / best-effort toolchain, milliseconds):** `.go`, `.cs` (Roslyn), `.json`, `.yml`/`.yaml`, `.xml`/`.svg`/`.csproj`/`.xaml`/`.plist`, `.toml`, `.css`, `.html`/`.htm` (inline `<style>`, JSON `<script>`, and JS `<script>` ignoring `{{...}}` templates), `.sql` (SQLite syntax only), `.js`/`.ts`/`.tsx`, `.py`, `.sh`/`.bash`, `.ps1`, `.zig`.
-- **Layer 2 (optional LSPs, installed only with user consent via `fastexec lsp install`):** `gopls`, `csharp-ls`, `typescript-language-server`, `pyright`, `rust-analyzer`, `zls` — pinned versions under `<data_dir>/lsp/`, never added to system `PATH`.
+- **Layer 1 (in-process / best-effort toolchain, milliseconds):** `.go`, `.cs` (Roslyn), `.json`, `.yml`/`.yaml`, `.xml`/`.svg`/`.csproj`/`.xaml`/`.plist`, `.toml`, `.css`, `.html`/`.htm` (inline `<style>`, JSON `<script>`, and JS `<script>` ignoring `{{...}}` templates), `.sql` (SQLite syntax only), `.js`/`.ts`/`.tsx`, `.py`, `.dart`, `.sh`/`.bash`, `.ps1`, `.zig`.
+- **Layer 2 (optional LSPs, installed only with user consent via `fastexec lsp install`):** `gopls`, `csharp-ls`, `typescript-language-server`, `pyright`, `rust-analyzer`, `dart language-server`, `zls` — pinned versions under `<data_dir>/lsp/`, never added to system `PATH`.
 
-## 5. Monitor & Telemetry
+## 5. Setup & Claude Code Integration
+
+- `fastexec setup`: auto-detects and registers FastExec in Claude Desktop (MSIX & legacy), Claude Code CLI, Antigravity, Cursor, VS Code / Copilot, Windsurf, and OpenCode.
+- `fastexec setup --deny-native` / `--allow-native`: installs or removes a zero-dependency `fastexec hook claude-pretool` (`PreToolUse`) hook in `~/.claude/settings.json` routing Claude Code's built-in `Bash`, `Read`, `Edit`, `MultiEdit`, `Write`, `Grep`, and `Glob` to FastExec (keeping `.pdf`/`.ipynb` native).
+- Auto-update checks every 4 hours (wall-clock, immune to laptop sleep) and stages verified binaries on disk without interrupting running background jobs.
+
+## 6. Monitor & Telemetry
 
 - `fastexec monitor` / `fastexec tray`: local-only dashboard (`127.0.0.1:9149`) with:
   - **Tokens / Cost / Time / Failures avoided:** separates `measured` vs `estimate`, calibrated per session.
@@ -56,7 +63,7 @@ Every `write_file` and `edit_file` validates the **whole resulting file** and re
   - **Live map:** real-time apps -> sessions -> hosts view.
 - `fastexec stats --measure`: reports measured vs estimated tokens, harm signals (`retry_after_cut`, `raw_flag`, `repeated_hint`), and per-call overhead.
 
-## 6. Security & Privacy Model
+## 7. Security & Privacy Model
 
 - **Local execution:** runs with the user's OS permissions; includes `broadScan` protection (blocks recursive `/` or `C:\` scans), `deploy_guard` (configurable protected paths/hosts), `session_tx` rollback snapshots, and regex-based secret redaction before writing spill files or handoff notes.
 - **Release integrity:** binaries ship with `SHA256SUMS` and ed25519-signed `release.txt`.

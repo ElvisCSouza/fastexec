@@ -1,6 +1,6 @@
 # FastExec
 
-> All-in-one MCP server and execution runtime (single static Go binary) for AI coding agents (Claude Code, Claude Desktop, OpenCode, Cursor, Antigravity). Combines semantic code navigation (incremental SQLite code graph + optional LSP), token-frugal file/shell tools (output cleaning, lossless TOON compaction, redacted spill), instant Layer 1 syntax validation, background jobs, low-latency remote execution (`server-exec` in Zig), and a local-only live observability monitor.
+> All-in-one MCP server and execution runtime (single static Go binary) for AI coding agents (Claude Code, Claude Desktop, OpenCode, Cursor, VS Code / Copilot, Windsurf, Antigravity). Combines semantic code navigation (incremental SQLite code graph + optional LSP including Go/TS/C#/Dart), token-frugal file/shell tools (output cleaning, CLIXML/journalctl/build compaction, lossless TOON, redacted spill, PDF/image reading), instant Layer 1 syntax validation, background jobs, low-latency remote execution (`server-exec` in Zig), and a local-only live observability monitor.
 
 FastExec exposes 8 compact core tools (~6 KB total schema, byte-for-byte deterministic for provider prompt caching) plus 5 on-demand modules callable via `tool_manage(action="call")` without mutating `tools/list`.
 
@@ -8,7 +8,7 @@ FastExec exposes 8 compact core tools (~6 KB total schema, byte-for-byte determi
 
 - [README](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/README.md): Overview, installation (`fastexec setup` / installer), core tools, language servers, remote hosts, privacy, and monitor usage.
 - [Full LLM Reference](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/llms-full.txt): Single-fetch technical reference covering architecture, all 8 core tools + 5 on-demand modules, output compaction (including TOON), Layer 1 syntax validators, prompt-cache stability, security model, and monitor endpoints.
-- [Changelog](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/CHANGELOG.md): Version-by-version release history up to v0.8.4.
+- [Changelog](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/CHANGELOG.md): Version-by-version release history up to v0.9.2.
 
 ## Benchmarks & Evidence
 
