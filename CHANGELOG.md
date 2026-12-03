@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v0.9.5 - 2026-12-03
+
+- **Monitor — Settings panel (`/api/settings`).** Configure `concise_output`, `concise_level` (`Lite | Normal | Ultra`), `auto_update` (`Install | Notify | Off`), and `lsp_auto_install` directly from the local Monitor UI (PT/EN), with env-var override indicators.
+- **4-trigger Anti-Drift reminder in MCP.** Automatically injects a ~25-token turn-suffix reminder (preserving prompt-cache prefix) on conversation start, live Settings changes (no harness restart needed), behavioral drift (5+ consecutive `exec` calls or 2+ nudges/guards), or long sessions (20+ calls / 20m pause), with an 8-call cooldown and never on errors or images.
+- **Diff-on-reread in `read_file`.** When a previously read file changes in a localized region (<=20% of lines, <=40 lines), `read_file` returns only the `-old / +new` hunk while updating the cached SHA-256; repeating the call returns the full file on demand.
+- **Smarter `code_graph` & automatic `read_file` directory routing.** Added `code_graph(action="search", query=...)` (<2 ms SQLite lookup across symbols, HTTP `route`s, `env` vars, and `implements`/`extends`), `path`/`dir`/`repo` aliases for `repo_path`, and automatic routing of symbol-like `read_file(path=<dir>, pattern=...)` queries to `code_graph` with zero disk scans.
+- **`edit_file`: `occurrence` (1-based) and `replace_all`.** Ambiguous targets still refuse safely by default, now supporting explicit `occurrence=N` or `replace_all=true` (both top-level and inside `edits` batches).
+- **Exact savings cap & error-margin range.** Fixed multi-stage double-counting (`sum(measured) <= max(size_before) - finalBytes`), deduplicated identical savings rows, dropped redundant stage savings when `dedup` fires, and added **Pessimistic (measured floor) / Base (50% est.) / Optimistic (ceiling)** ranges to `fastexec stats --measure` and the Monitor Tokens panel.
+
 ## v0.9.4 - 2026-12-03
 
 - **Anti-drift `UserPromptSubmit` hook for Claude Code (`fastexec hook claude-prompt`).** Installed alongside `PreToolUse` via `fastexec setup --deny-native` (and cleanly removed by `--allow-native`), injecting a ~18-token turn-suffix style reminder (normal/lite/ultra, respecting `concise_output: false`, `"stop caveman"`, and `"normal mode"`) without invalidating the prompt-cache prefix.
