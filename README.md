@@ -21,13 +21,12 @@ let long commands hang until the client gives up, and make the model discover by
 file is a bad idea, that `sleep` wastes time, or that a quoted string needs different escaping in PowerShell than in
 cmd.exe. Every one of those mistakes costs tokens (money), time and, in long sessions, quality.
 
-FastExec replaces those hands with a small set of tools that are built around three ideas:
+FastExec replaces those hands — and removes the need to stack separate shell, LSP, and code-graph MCP servers — with one static Go binary built around four ideas:
 
-1. **Say less.** The model only sees what it needs: cleaned output, slices instead of whole files, outlines instead of
-   walls of code.
-2. **Fail less.** Common mistakes are fixed on the spot, or answered with a short hint that teaches the cheaper call, so
-   the model does not have to fail first.
-3. **Never hang.** Calls always come back, with partial output if needed, and long work moves to background jobs.
+1. **Say less.** The model only sees what it needs: cleaned output, slices (`ranges`, `pattern`, `symbol`, `query`) instead of whole files, and outlines or graph lookups instead of walls of code.
+2. **Navigate semantically.** Built-in incremental per-repo code graph (`code_graph`, `code_outline`) plus optional real language servers (`gopls`, `csharp-ls`, `typescript-language-server`, `pyright`, `rust-analyzer`, `zls`) and instant post-edit diagnostics on `edit_file`/`write_file`.
+3. **Fail less & keep caches warm.** Common shell workarounds are fixed on the spot or answered with ready-to-call hints; only 8 compact core tools (~6 KB schema) load up front and stay byte-for-byte deterministic for provider prompt caching.
+4. **Never hang.** Calls always come back, with partial output if needed, and long work moves to background jobs.
 
 ## How it works
 
@@ -255,7 +254,8 @@ plus what FastExec is doing right now. Click anything to go deeper, only where y
   the size before and after.
 - **Cost** shows how it is counted (input price, cache re-reads and bytes per token, measured on your sessions).
 - **Time** and **Failures avoided** group what was saved; each group opens real examples.
-- **Now** is a live map: your AI apps, FastExec and the machines it reaches, with a pulse on every call, gauges for
+- **Graph** tracks semantic adoption (`code_graph`, `code_outline`, and graph intercepts vs local `grep`), LSP vs index breakdown, missed opportunities, and a paginated collapsible list of every repository graph indexed on your machine — click one repo to expand its package topology and watch live agent calls pulse in place.
+- **Now** is a live map: your AI apps, sessions, FastExec and the machines it reaches, with a pulse on every call, gauges for
   calls, tokens saved and response time per minute, and the latest calls. Click a machine or a call for its detail.
 
 The window follows the language of your system (Portuguese or English) and switches with one click. Esc goes back.
@@ -320,18 +320,18 @@ recorded native mean) is described in
 
 ## Tools
 
-The assistant sees eight compact tools, plus modules it loads only when needed.
+The assistant sees **8 compact core tools (~6 KB total schema)**, plus 5 on-demand modules (`files`, `handoff`, `sql`, `hosts`, `docker`) callable via `tool_manage(action="call")` without mutating `tools/list` or invalidating prompt caches.
 
 | Tool | What it does |
 |---|---|
-| `exec` | Run a shell line or a program with arguments (no shell), with a working folder and stdin |
-| `read_file` | Read a whole file or a slice; decodes Windows-1252 and UTF-16 text itself |
-| `edit_file` | Exact text replacement, one or several edits, all or nothing; keeps line endings and encoding |
-| `write_file` | Create a file (refuses to overwrite a non-empty file unless asked) |
+| `code_graph` | Callers, definitions and refactor impact from an incremental code graph (LSP-exact for Go/TS/C#, else by name) |
 | `code_outline` | Declarations of a file, or where a symbol is declared across a folder |
-| `code_graph` | Callers, definitions and impact of a change, from an incremental code graph |
-| `job` | Background jobs that outlive the call: start, wait, status, tail, stop |
-| `tool_manage` | Loads extra modules on demand: file operations, session notes, SQL, hosts, Docker |
+| `read_file` | Read whole file or slice by `symbol` (AST), `ranges`, `pattern` (regex), or `query` (BM25); decodes Windows-1252 and UTF-16 |
+| `edit_file` | Exact replacement, atomic multi-hunk `edits` batch, or AST `symbol` edit; keeps line endings and runs instant diagnostics |
+| `write_file` | Create a file (refuses to overwrite a non-empty file unless asked) |
+| `exec` | Run builds, tests, git writes, or remote ops (`command` or shell-free `argv`), with `cwd` and `input` |
+| `job` | Background jobs that outlive the call: `start` (with `await`), `wait`, `status`, `list`, `tail`, `stop` |
+| `tool_manage` | Search, enable/disable, or directly `call` extra modules (`files`, `handoff`, `sql`, `hosts`, `docker`) |
 
 ## Language servers
 

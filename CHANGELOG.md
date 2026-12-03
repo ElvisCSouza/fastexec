@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v0.8.1 - 2026-12-03
+
+- **Broader nudge coverage for shell workarounds.** `detectNudge` now catches inline Python/Node SQLite/DuckDB scripts (`import sqlite3`, `duckdb.connect`), `docker ps` / `docker logs`, inline file read/write scripts (`open(...).read()/write()`, `readFileSync`/`writeFileSync`), and `wsl` `grep`/`rg` on Windows mounts (`/mnt/[a-z]/`), returning short, ready-to-run tool calls instead.
+
+## v0.8.0 - 2026-12-03
+
+- **Semantic onboarding in MCP `initialize` + prompt-cache stability.** MCP `initialize` instructions now always include a compact workflow guide (`code_graph` → `code_outline` → `read_file` → `edit_file`), concatenated with `concise_output` when enabled, and locked byte-for-byte by tests so provider prompt caches stay warm.
+- **Monitor — Code Graph view & collapsible repo maps.** Added the **Graph** view (`/api/graph`, `/api/graph/repos`, `/api/graph/map`) showing semantic adoption vs local `grep`, missed-opportunity feed, and a paginated collapsible list of every indexed repository graph (lazy single-SVG expansion, LRU topology cache, and live in-place pulse animations).
+- **Actionable graph hints & performance hardening.** Graph auto-remediation and search hints now emit ready-to-call `code_graph(...)` snippets; SQLite telemetry pools use bounded DSN `cache_size` and `wal_autocheckpoint`; hot-path regexes are precompiled.
+
 ## v0.7.9 - 2026-12-02
 
 - **The live map's session column, laid out right.** Opening an app in the live map now reflows the map (apps →
