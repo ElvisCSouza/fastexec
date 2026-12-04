@@ -1,4 +1,4 @@
-# FastExec — Complete Technical Reference for LLMs (v0.9.2)
+# FastExec — Complete Technical Reference for LLMs (v0.9.10)
 
 > Single static Go binary MCP server + CLI that replaces fragmented shell, LSP, and code-graph MCP servers for Claude Code, Claude Desktop, OpenCode, Cursor, VS Code / Copilot, Windsurf, and Antigravity.
 
@@ -25,15 +25,16 @@
 ### Core Tools (8)
 1. `code_graph(action="callers"|"def"|"impact"|"index", repo_path, symbol|target, max?, depth?)`: incremental local repo graph; LSP-exact for Go/TS/C# when language server is installed, else by name.
 2. `code_outline(path, symbol?, host?, max?)`: file declarations (`L<line>: <signature>`) or repo-wide declaration search in one call.
-3. `read_file(path, symbol?|ranges?|start_line/end_line?|pattern?|query?|offset/limit?, host?, context?)`:
-   - File slices, AST symbol extraction, BM25 section search, regex filter.
-   - Passing a local directory + `pattern` runs a pure-Go search skipping `.git`/`node_modules`/vendor/binaries (grouped per file, no shell spawn).
+3. `read_file(path, symbol?|ranges?|start_line/end_line?|pattern?|query?|offset/limit?, inline_deps?, host?, context?)`:
+   - File slices, AST symbol extraction, BM25 section search, regex filter, and diff-on-reread when localized edits occur.
+   - Automatic Context Inlining (`inline_deps`): appends up to 8 referenced sibling declarations (cap 2 KB) on `symbol=`, `ranges=`, and short slices (<= 200 lines) without mutating file text.
+   - Passing a local directory + `pattern` runs a pure-Go search skipping `.git`/`node_modules`/vendor/binaries (grouped per file, no shell spawn); symbol-like queries auto-route to `code_graph`.
    - Reading `.png`/`.jpg`/`.jpeg`/`.webp`/`.gif` (<= 10 MB) returns official MCP `{type: "image", data, mimeType}` blocks.
    - Reading `.pdf` (<= 10 MB, local) extracts plain text (uncompressed and FlateDecode streams) with line slicing and `pattern` search.
-4. `edit_file(path, target+replacement | edits:[...] | symbol+position, host?)`: exact replacement, atomic multi-hunk batch (accepts `old_text`/`new_text`/`old_string`/`new_string` aliases), or AST symbol edit; preserves LF/CRLF and encoding (UTF-8, Windows-1252, UTF-16).
-5. `write_file(path, content, overwrite?, atomic?, host?)`: creates files safely (refuses overwriting non-empty files unless `overwrite: true`).
-6. `exec(command | argv, cwd?, host?, input?, timeout_ms?)`: builds, tests, git writes, remote ops; 45 s default sync cap with full process-tree cleanup (Windows Job Objects / systemd scopes). Compacts build/test output (`go`, `dotnet`, `npm`/`jest`/`vitest`, `tsc`, `cargo`, `pytest`, `flutter`/`dart`, `gradle`/`mvn`), decodes PowerShell `#< CLIXML` stderr, strips repeated `journalctl` prefixes, groups large recursive listings and `git status --short` by directory, and reconciles measured savings against the exact final payload sent to the model. Auto-remediates `cat`->`read_file`, `ls`->`file_ops`, symbol `grep`/`rg`/`git grep`->`code_graph` (`--raw` escape), Unix lines on Windows->bash/pwsh, and repeated identical outputs (dedup).
-7. `job(action="start"|"wait"|"status"|"list"|"tail"|"stop", ...)`: persistent background jobs for >30 s commands or dev servers (`start` supports `await=true`).
+4. `edit_file(path, target+replacement | edits:[...] | symbol+position, occurrence?, replace_all?, verify?, host?)`: exact replacement, atomic multi-hunk batch (accepts `old_text`/`new_text`/`old_string`/`new_string` aliases), or AST symbol edit; preserves LF/CRLF and encoding (UTF-8, Windows-1252, UTF-16). Optional `verify="affected"|"test"|"build"` runs the edited package's test/build in the same turn (Go, TS, Python, Zig, C#) and returns `[verify] PASS (...) | ready to stop.` or compacted errors.
+5. `write_file(path, content, overwrite?, atomic?, host?)`: creates files safely (refuses overwriting non-empty files unless `overwrite: true`); automatically strips accidentally copied FastExec control headers/footers (`[FastExec RepoMap]`, `[FastExec Reminder ...]`, `--- inline_deps ---`) before writing.
+6. `exec(command | argv, cwd?, host?, input?, timeout_ms?)`: builds, tests, git writes, remote ops; 45 s default sync cap with full process-tree cleanup (Windows Job Objects / systemd scopes). Compacts build/test output (`go`, `dotnet`, `npm`/`jest`/`vitest`, `tsc`, `cargo`, `pytest`, `flutter`/`dart`, `gradle`/`mvn`), decodes PowerShell `#< CLIXML` stderr, strips repeated `journalctl` prefixes, groups large recursive listings and `git status --short` by directory, and reconciles measured savings against the exact final payload sent to the model. Auto-remediates `cat`->`read_file`, `ls`->`file_ops`, symbol `grep`/`rg`/`git grep`->`code_graph` (`--raw` escape), Unix lines on Windows->bash/pwsh, nudges standalone `grep`/`cat`/`find`/`ping`/`sleep`, and deduplicates repeated identical outputs.
+7. `job(action="start"|"wait"|"status"|"list"|"tail"|"stop", wait_ms?, ...)`: persistent background jobs for >30 s commands or dev servers (`start` supports `await=true`; `wait`/`status`/`tail` accept `wait_ms` up to 45 s, and repeated `status`/`tail` polling automatically blocks up to 15 s).
 8. `tool_manage(action="search"|"list"|"enable"|"disable"|"call", ...)`: access on-demand modules (`files`, `handoff`, `sql`, `hosts`, `docker`).
 
 ### On-Demand Modules (5)
@@ -65,6 +66,6 @@ Every `write_file` and `edit_file` validates the **whole resulting file** and re
 
 ## 7. Security & Privacy Model
 
-- **Local execution:** runs with the user's OS permissions; includes `broadScan` protection (blocks recursive `/` or `C:\` scans), `deploy_guard` (configurable protected paths/hosts), `session_tx` rollback snapshots, and regex-based secret redaction before writing spill files or handoff notes.
+- **Local execution:** runs with the user's OS permissions; includes `broadScan` protection (blocks recursive `/` or `C:\` scans), `deploy_guard` (configurable protected paths/hosts), `session_tx` rollback snapshots, `leak_guard` (strips accidentally copied FastExec control headers/footers on `write_file`/`edit_file` and never attaches reminders to `read_file`), and regex-based secret redaction before writing spill files or handoff notes.
 - **Release integrity:** binaries ship with `SHA256SUMS` and ed25519-signed `release.txt`.
 - **Privacy:** commands, files, and outputs stay local. Telemetry can be disabled via `"telemetry": false` or `FASTEXEC_TELEMETRY=0`.

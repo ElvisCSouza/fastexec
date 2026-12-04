@@ -55,9 +55,9 @@ file (secrets masked, kept for 24 hours) and the answer ends with its path and t
 evidence is still there when a test fails and the agent has to investigate. You can add your own (see [Your own output filters](#your-own-output-filters)). Several of these ideas come from
 [rtk](https://github.com/rtk-ai/rtk) (Apache-2.0), reimplemented here.
 
-**Time boxing.** `exec` returns after 45 seconds with whatever the command has printed so far, instead of being killed
+**Time boxing & anti-polling.** `exec` returns after 45 seconds with whatever the command has printed so far, instead of being killed
 by the client's own 60-second cutoff. Work that takes longer belongs to `job`, which keeps running in the background and
-can be waited on, tailed and stopped.
+can be waited on (`wait_ms`), tailed and stopped — with automatic anti-polling wait when `status`/`tail` is called repeatedly on a running job.
 
 **Auto-remediation and guards.** FastExec recognizes the usual bad habits and answers them directly:
 
@@ -70,10 +70,12 @@ can be waited on, tailed and stopped.
 common alternate spellings (`file_path`, `cmd`, `StartLine`...) are rewritten and reported, and anything unknown is
 refused with the list of valid names, so the model never acts on a call that did not do what it asked.
 
-**Code intelligence instead of reading code.** `code_outline` lists the declarations of a file with line numbers, or
+**Code intelligence & context inlining.** `code_outline` lists the declarations of a file with line numbers, or
 finds where a symbol is declared across a folder. `code_graph` answers "who calls this?" and "what does changing this
-affect?" from an incremental index (Go through `go/ast`, other languages through line scanners). The first read of a
-large file can be answered with its outline; reading the same thing again and again gets a hint instead of the same text.
+affect?" from an incremental index (Go through `go/ast`, other languages through line scanners). Reading a symbol,
+`ranges`, or a short slice (<= 200 lines) automatically appends referenced sibling declarations (`inline_deps`) to avoid
+multi-hop file reads. The first read of a large file can be answered with its outline; reading the same thing again and
+again gets a hint (or a minimal diff when changed) instead of the same text.
 
 **Language servers, with nothing to set up.** For C#, Go, TypeScript/JavaScript, Python, Shell, JSON, YAML, Rust and
 Zig, FastExec drives the real language server: `code_graph` answers are type-exact, and every `edit_file` comes back
@@ -83,9 +85,10 @@ into its own folder (no administrator, nothing on PATH); until it is ready, answ
 say so. It only needs the language's own toolchain to be there already: Go for `gopls`, Node.js for the TypeScript,
 Python, Shell, JSON and YAML servers, the .NET SDK for C#. See [Language servers](#language-servers).
 
-**Safe, precise editing.** `edit_file` replaces exact text, applies several edits all or nothing, and can replace a
-whole function by name using the syntax tree. It keeps line endings and the file's original encoding, and files are
-written atomically. `read_file` decodes Windows-1252 and UTF-16 text itself.
+**Safe, precise editing & in-turn verification.** `edit_file` replaces exact text, applies several edits all or nothing,
+can replace a whole function by name using the syntax tree, and supports `verify="affected"|"test"|"build"` to run the
+affected package's test/build in the same turn. It keeps line endings and the file's original encoding, strips leaked
+FastExec metadata blocks before writing, and writes files atomically. `read_file` decodes Windows-1252 and UTF-16 text itself.
 
 **Shorter answers, too.** Tool output is only half of the bill; the model's own replies are the other half. When
 an AI client connects, FastExec hands it a short set of response rules (answer first, no filler, code, commands, paths

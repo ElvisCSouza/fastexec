@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v0.9.10 - 2026-12-04
+
+- **Job anti-polling (`wait_ms` + automatic wait on `status`/`tail`).** Added optional `wait_ms` (clamped to `45s`) to `job` and automatic 15 s blocking wait when the same caller polls `status` or `tail` on a running local job within 25 s, cutting empty polling round trips.
+- **In-turn post-edit verification (`edit_file(..., verify="affected"|"test"|"build")`).** Runs the edited package's tests or build (Go, TypeScript, Python, Zig, C#) inside the same `edit_file` turn, compacting failures with `compactBuildOutput` and appending `[verify] PASS (...) | ready to stop.` to curb post-edit termination lag.
+- **Context inlining in `read_file` (`inline_deps`).** Automatically appends a compact `--- inline_deps (N) ---` footer (capped at 8 declarations / 2 KB) with referenced sibling types and functions on `symbol=`, `ranges=`, and short slices (<= 200 lines) without mutating the returned file text.
+- **Expanded `exec` nudges & Monitor/Stats telemetry.** Added standalone `grep`/`rg`, `cat`/`head`/`tail`, `find`, and `ping`/`sleep` nudges in `exec`, plus estimated (`Exact: false`) savings tracking for `poll`, `verify`, and `inline` in `fastexec monitor` and `fastexec stats`.
+- **Metadata leak protection (security fix).** `antiDriftReminder` no longer attaches to `read_file` payloads, and `write_file`/`edit_file` now strip accidentally copied FastExec control headers/footers (`[FastExec RepoMap]`, `[FastExec Reminder ...]`, `[FastExec Hint]`, `--- inline_deps ---`) before writing to disk.
+- **Updated LLM documentation.** Synced `README.md`, `llms.txt`, and `llms-full.txt` through `v0.9.10`.
+
 ## v0.9.8 - 2026-12-03
 
 - **Restored clean Monitor ring & chart.** Removed the pessimistic/base/optimistic visual overlays from the hero ring and Tokens chart (the `Range` line remains available in CLI `fastexec stats --measure`).
