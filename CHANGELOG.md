@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.9.11 - 2026-12-05
+
+- **Repo-wide BM25 section search (`read_file`, `code_graph`).** `read_file` with a local directory and `query=` now searches every file in the repository and returns the best-matching sections as `file:line`, and `code_graph` falls back to the same BM25 index when a name lookup finds nothing.
+- **Two-level workspace RAG router (`Root -> Repo`).** A workspace query is routed to the right repository's index by name/pattern, with a `pattern -> BM25` fallback and a second `.md` chain hint, so the search lands where the content lives.
+- **Adaptive 3-layer `tool_mode` (`full`/`compact`).** `tool_manage` now takes a closed enum for `tool_mode` and accepts both object and string `params`, trimming the tool surface without mutating `tools/list` (prompt-cache stable).
+- **Honest RAG & incremental savings telemetry.** `CatRAG` savings are reported as estimates (`exact=false`), and measured incremental `job` dedup and await-poll savings are tracked in `fastexec monitor` and `fastexec stats`.
+
 ## v0.9.10 - 2026-12-04
 
 - **Job anti-polling (`wait_ms` + automatic wait on `status`/`tail`).** Added optional `wait_ms` (clamped to `45s`) to `job` and automatic 15 s blocking wait when the same caller polls `status` or `tail` on a running local job within 25 s, cutting empty polling round trips.
