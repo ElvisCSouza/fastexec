@@ -1,4 +1,4 @@
-# FastExec — Complete Technical Reference for LLMs (v0.9.12)
+# FastExec — Complete Technical Reference for LLMs (v0.9.13)
 
 > Single static Go binary MCP server + CLI that replaces fragmented shell, LSP, and code-graph MCP servers for Claude Code, Claude Desktop, OpenCode, Cursor, VS Code / Copilot, Windsurf, and Antigravity.
 

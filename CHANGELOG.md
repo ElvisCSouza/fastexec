@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v0.9.13 - 2026-12-06
+
+- **A command that runs long no longer dumps its output.** When a command exceeded the time limit and moved to a background job, its partial output was returned with no cap at all: one call reached the model with 4.2 MB (≈1.2M tokens). The partial output is now shaped like any other (10 KB head+tail plus the pointer to the full text in the spill file).
+- **Byte cap for `code_outline`.** The outline only had a declaration-count limit (200), not a byte limit: a file with long signatures returned 34 KB (92 KB in the telemetry) — bigger than the file it was supposed to replace. Now capped at 16 KB, with the hint to narrow by symbol or a higher `max`.
+- **Byte cap for the Linux job journal.** The remote (`systemd`) job path returned the whole journal, uncapped (336 KB in one call); the local path already had the cap.
+- **The LLM model is recorded per call.** New `model` column in the audit table: the model that made the call, when the client says so. Sources, in order: `tools/call` `_meta`, `FASTEXEC_MODEL`, the client's own session file (OpenCode keeps the model in `~/.local/share/opencode/opencode.db`, table `session_v2`, keyed by the session id the client already sends in `_meta`; read-only, best effort), then the environment the client exported (`ANTHROPIC_MODEL`, `CLAUDE_MODEL`, `OPENCODE_MODEL`, `GEMINI_MODEL`, `GOOGLE_MODEL`, `LITELLM_MODEL`).
+- **`fastexec stats --model <id>`** isolates one model, and the report gained a **USAGE BY LLM MODEL** table (calls and tokens per model). The same conversation can carry several models (planner and executor), which is what makes the orchestrator pattern measurable.
+
 ## v0.9.12 - 2026-12-06
 
 - **Every tool result ships a text block.** `ToolContent.text` was omitted when empty (`omitempty`), so a command with no output (`gofmt -l` with nothing to fix, `grep` with no match, an empty file) produced `content:[{"type":"text"}]`. Clients that validate the MCP schema rejected the whole call ("Invalid result for tools/call"). Text blocks now always carry a non-empty `text`, and a wire-level test locks the contract.
