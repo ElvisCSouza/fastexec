@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v0.9.12 - 2026-12-06
+
+- **Every tool result ships a text block.** `ToolContent.text` was omitted when empty (`omitempty`), so a command with no output (`gofmt -l` with nothing to fix, `grep` with no match, an empty file) produced `content:[{"type":"text"}]`. Clients that validate the MCP schema rejected the whole call ("Invalid result for tools/call"). Text blocks now always carry a non-empty `text`, and a wire-level test locks the contract.
+- **Job failures keep their reason.** A job that failed to start (`FAILED`) reported the state without the reason, and the empty log made the error tail impossible, so the agent only saw "(no new output since the last wait...)". The reason now travels with `status`, `wait` and `list`, and the `failed` state is matched case-insensitively.
+- **Unknown exit code is not a failure.** `job wait` treated `rc=?` (exit code not collected) as a failure and resent up to 20 already-seen log lines as if they were an error, dropping the compact notice and the dedup accounting. `rc=0` and `rc=N` behave as before.
+- **LLM model per call.** New `model` column in the audit table: the model that made the call, when the client says so (`tools/call` `_meta` or `FASTEXEC_MODEL`). `fastexec stats --model <id>` isolates one model — the same conversation can carry several (planner + executor).
+- **Release guard.** `tools/release` refuses to build from a dirty tree or from a commit that is not published; `-force` overrides.
+- **No "FastExec updated" notice.** The tray balloon and the monitor banner shown after an automatic update are gone.
+
 ## v0.9.11 - 2026-12-05
 
 - **Repo-wide BM25 section search (`read_file`, `code_graph`).** `read_file` with a local directory and `query=` now searches every file in the repository and returns the best-matching sections as `file:line`, and `code_graph` falls back to the same BM25 index when a name lookup finds nothing.
