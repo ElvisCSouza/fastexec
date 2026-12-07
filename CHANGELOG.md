@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v0.9.14 - 2026-12-06
+
+- **Slim & strict core schemas (`tools/list` -54%):** Trimmed the 8 core tool schemas to ~7.5 KB with explicit `enum` values (`code_graph.action`, `edit_file.position`/`verify`, `job.action`), concrete examples, clear `job` `await`/`wait_ms` bounds (`<=45s`), and a schema contract test (`TestPromptCachePrefixStability`, `TestToolsListSizeCore`).
+- **KV-cache calibrated navigation & caps:** Calibrated `graphFirstRead` (`300` lines / `24 KB`), skipped files already outlined in the session, guarded wide `read_file` ranges (`start_line`/`end_line` + large `limit`), capped `read_file` directory search (`6 KB` / `30` matches) and `outlineTree` (file-grouped, `6 KB` cap, skips CSS), capped ultra spill at `6 KB`, and deduplicated OpenCode `initialize` instructions (`1,314 B -> 446 B`), subrange/post-write rereads, and repeated nudges.
+- **Lossless output compaction:** Added compact `git diff` (`=== file`, `-U1` context >= 2.5 KB, folds `>36`-line additions with spill), hex pointer masking and repeated syslog prefix stripping in log compaction, lossless compaction for large indented non-tabular JSON (`>=10%` savings), dense `DIRS (N): ...` folder listings, and compact compound `go test` output.
+- **Reliability & auto-remediation:** Auto-lists directories when `read_file` is called with default line windows (`start_line=1, end_line>0`) or directory globs; accepts matching `argv` + `command` in `exec`; auto-remediates `tool_manage` mistakes, Windows cmd semicolons, regex literal fallback, OpenCode `cwd` resolution, client env propagation, and PowerShell `sleep` polling.
+- **Offline regression suite:** Added Go `testing.B` mini-benchmarks (`BenchmarkMini*`) and corpus replay test (`TestMiniBenchCorpus`) for zero-cost compaction and error-preservation checks.
+
 ## v0.9.13 - 2026-12-06
 
 - **A command that runs long no longer dumps its output.** When a command exceeded the time limit and moved to a background job, its partial output was returned with no cap at all: one call reached the model with 4.2 MB (≈1.2M tokens). The partial output is now shaped like any other (10 KB head+tail plus the pointer to the full text in the spill file).
