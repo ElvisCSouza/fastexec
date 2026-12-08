@@ -54,6 +54,8 @@ Every `write_file` and `edit_file` validates the **whole resulting file** and re
 
 - `fastexec setup`: auto-detects and registers FastExec in Claude Desktop (MSIX & legacy), Claude Code CLI, Antigravity, Cursor, VS Code / Copilot, Windsurf, and OpenCode.
 - `fastexec setup --deny-native` / `--allow-native`: installs or removes a zero-dependency `fastexec hook claude-pretool` (`PreToolUse`) hook in `~/.claude/settings.json` routing Claude Code's built-in `Bash`, `Read`, `Edit`, `MultiEdit`, `Write`, `Grep`, and `Glob` to FastExec (keeping `.pdf`/`.ipynb` native).
+- Codex (ChatGPT app/CLI): `fastexec setup` and updates install, by default, a rule in `~/.codex/AGENTS.md` and a `fastexec hook codex-pretool` (`PreToolUse`) hook in `~/.codex/hooks.json` that routes Codex's built-in shell and `apply_patch` to FastExec's `read_file`/`edit_file`/`write_file`/`exec`. Trust the hook once in Codex (Settings > Hooks or `/hooks`). `--allow-native` removes it (remembered).
+- Every local `edit_file`/`write_file` on code is checked by FastExec (Go build + tests of edited packages; TypeScript, JavaScript, React, Python, Dart/Flutter, C#, Zig); a pass is silent, a failure comes in the reply. Models should never run builds or tests to check edits. `"auto_verify": "off"` disables.
 - Auto-update checks every 4 hours (wall-clock, immune to laptop sleep) and stages verified binaries on disk without interrupting running background jobs.
 
 ## 6. Monitor & Telemetry
