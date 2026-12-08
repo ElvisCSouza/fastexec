@@ -1,18 +1,20 @@
 # FastExec
 
-> All-in-one MCP server and execution runtime (single static Go binary) for AI coding agents (Claude Code, Claude Desktop, OpenCode, Cursor, VS Code / Copilot, Windsurf, Antigravity). Combines semantic code navigation (incremental SQLite code graph + optional LSP including Go/TS/C#/Dart), context inlining (`inline_deps`), in-turn edit verification (`verify="affected"`), token-frugal file/shell tools (output cleaning, CLIXML/journalctl/build compaction, lossless TOON, redacted spill, PDF/image reading), instant Layer 1 syntax validation, anti-polling background jobs (`wait_ms`), low-latency remote execution (`server-exec` in Zig), and a local-only live observability monitor.
+> All-in-one MCP server and execution runtime (single static Go binary) for AI coding agents. Works with any MCP client and any model behind it; the installer registers it in Claude Desktop, Claude Code, Codex, OpenCode, Cursor, VS Code, Windsurf, Antigravity and Grok CLI. Combines semantic code navigation (incremental SQLite code graph + optional LSP including Go/TS/C#/Dart), context inlining (`inline_deps`), in-turn edit verification (`verify="affected"`), token-frugal file/shell tools (output cleaning, CLIXML/journalctl/build compaction, lossless TOON, redacted spill, PDF/image reading), instant Layer 1 syntax validation, anti-polling background jobs (`wait_ms`), low-latency remote execution (`server-exec` in Zig), and a local-only live observability monitor.
 
-FastExec exposes 8 compact core tools (~6 KB total schema, byte-for-byte deterministic for provider prompt caching) plus 5 on-demand modules callable via `tool_manage(action="call")` without mutating `tools/list`.
+FastExec exposes 8 core tools (byte-for-byte deterministic tool list and instructions, for provider prompt caching) plus 7 on-demand modules (files, handoff, sql, http with session, stack for the dev environment, hosts, docker) callable via `tool_manage(action="call")` without mutating `tools/list`. Measured on 30 days of real work across OpenCode, Claude Desktop, Antigravity and Codex (183,465 tool calls): tool output the model reads is 69% smaller.
 
 ## Core Documentation
 
 - [README](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/README.md): Overview, installation (`fastexec setup` / installer), core tools, language servers, remote hosts, privacy, and monitor usage.
-- [Full LLM Reference](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/llms-full.txt): Single-fetch technical reference covering architecture, all 8 core tools + 5 on-demand modules, output compaction (including TOON), Layer 1 syntax validators, prompt-cache stability, security model, and monitor endpoints.
-- [Changelog](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/CHANGELOG.md): Version-by-version release history up to v0.9.14.
+- [Full LLM Reference](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/llms-full.txt): Single-fetch technical reference covering architecture, all 8 core tools + 7 on-demand modules, output compaction (including TOON), Layer 1 syntax validators, prompt-cache stability, security model, and monitor endpoints.
+- Topic docs: [how it works](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/how-it-works.md), [tools, modules and guards](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/tools.md), [install/update/uninstall](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/install.md), [savings window](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/monitor.md), [language servers](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/language-servers.md), [remote machines](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/remote.md), [output filters](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/output-filters.md), [privacy](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/privacy.md).
+- [Changelog](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/CHANGELOG.md): Version-by-version release history up to v0.9.16.
 
 ## Benchmarks & Evidence
 
-- [Benchmark Summary](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/benchmark/README.md): Methodology, tasks, and measured token/time results comparing FastExec vs native tools.
+- [Measured on real work](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/README.md): per-app reduction of tool output over 30 days (README section "Does it really save tokens?").
+- [Earlier controlled benchmark](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/benchmark/README.md): one model, 68 tasks, native tools vs FastExec, method and raw results.
 - [Detailed Report (PT-BR)](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/benchmark/report.pt.md): Full benchmark breakdown and per-task analysis.
 
 ## Optional

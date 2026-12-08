@@ -1,5 +1,7 @@
 # FastExec benchmark
-This folder holds the method and the raw results behind the numbers in the [main README](../README.md#does-it-really-save-tokens-the-benchmark).
+This folder holds an earlier controlled benchmark (November 2026): one model, synthetic and open-source tasks, native
+tools against FastExec. It is kept for its method and raw results. The current figures are measured on real work across
+several AI apps and models: see [the main README](../README.md#does-it-really-save-tokens).
 The scripts that drive the runs are not published here; everything needed to check the figures is.
 ## Method
 - **Two arms, same everything else.** The same model gets the same prompt for the same task twice, in random order:

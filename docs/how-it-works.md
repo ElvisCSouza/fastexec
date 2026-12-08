@@ -1,0 +1,87 @@
+# How FastExec works
+
+[← README](../README.md)
+
+FastExec is a single static binary written in Go. The techniques below are the whole product.
+
+**A resident local process.** Each AI client starts a tiny `fastexec` process that speaks MCP over stdio and forwards
+calls to one long-lived local daemon (listening on `127.0.0.1` only). Calls do not pay for a new shell start-up, and the
+code index and caches stay warm between calls and between clients.
+
+**Output shaping.** Before the model reads anything, output is cleaned: ANSI colors and progress bars are stripped,
+repeated lines are folded and JSON is compacted. Output above a soft cap (about 10 KB) is cut to its
+head and tail, because errors and summaries are usually at the end. The full text is saved to a file, and the cut
+message tells the model the exact cheap call to read the part it wants (`read_file` with a pattern or a line range).
+
+**Command-aware compaction, never at the cost of an error.** Some outputs are rebuilt in a shorter form that loses
+nothing: search and compiler/linter lists (`grep -rn`, `rg`, `git grep`, `findstr /s /n`, `ruff`, `mypy`, `gcc`...) are
+grouped by file, or a line repeated in many files is printed once with all its places; a log (`journalctl`, `adb
+logcat`, `docker`/`kubectl logs`, `tail`) shows each repeated message once with how many more times it came and when the
+last one was; `git push`/`pull`/`fetch`/`clone` that worked drop the transfer progress and keep the refs and any link the
+server sent; `dir` drops the volume header and the per-folder counts. A table of per-command filters removes routine
+lines from installs and builds (pip, apt, npm, go get, docker pull/build, make, terraform, ping). These filters only act
+on commands that succeeded, never remove a line that looks like an error or a warning, and never answer with nothing.
+Whenever lines are left out (a filter, folded log lines, build/test compaction), the original output is saved to a
+file (secrets masked, kept for 24 hours) and the answer ends with its path and the cheap call to search it, so the
+evidence is still there when a test fails and the agent has to investigate. You can add your own (see [Your own output filters](output-filters.md)). Several of these ideas come from
+[rtk](https://github.com/rtk-ai/rtk) (Apache-2.0), reimplemented here.
+
+**Time boxing & anti-polling.** `exec` returns after 45 seconds with whatever the command has printed so far, instead of being killed
+by the client's own 60-second cutoff. Work that takes longer belongs to `job`, which keeps running in the background and
+can be waited on (`wait_ms`), tailed and stopped. Starting a job already waits for it (up to 35 seconds) when the
+command is one that ends, so a build or a test usually comes back with its result in the same call; servers and watch
+modes return at once — with automatic anti-polling wait when `status`/`tail` is called repeatedly on a running job.
+
+**Auto-remediation and guards.** FastExec recognizes the usual bad habits and answers them directly:
+
+- `cat`, `type`, and scripts that only read files are answered with `read_file`; `ls`/`dir` with a compact native listing;
+- a redundant `cd <default folder> &&` is stripped; a fixed `sleep` is refused with a better plan (poll the port, the
+  file or the job); a very broad search is capped and the model is told how to narrow it;
+- a PowerShell line with escaped quotes goes straight to PowerShell instead of through cmd.exe, which would mangle it.
+
+**Arguments are never silently dropped.** Before a tool runs, its arguments are checked against what the tool accepts:
+common alternate spellings (`file_path`, `cmd`, `StartLine`...) are rewritten and reported, and anything unknown is
+refused with the list of valid names, so the model never acts on a call that did not do what it asked.
+
+**Code intelligence & context inlining.** `code_outline` lists the declarations of a file with line numbers, or
+finds where a symbol is declared across a folder. `code_graph` answers "who calls this?" and "what does changing this
+affect?" from an incremental index (Go through `go/ast`, other languages through line scanners). Reading a symbol,
+`ranges`, or a short slice (<= 200 lines) automatically appends referenced sibling declarations (`inline_deps`) to avoid
+multi-hop file reads. The first read of a large file can be answered with its outline; reading the same thing again and
+again gets a hint (or a minimal diff when changed) instead of the same text.
+
+**Language servers, with nothing to set up.** For C#, Go, TypeScript/JavaScript, Python, Shell, JSON, YAML, Rust and
+Zig, FastExec drives the real language server: `code_graph` answers are type-exact, and every `edit_file` comes back
+with the compiler's verdict (`✓ compiles`, or the error with its line) instead of a later build. The first time a
+project needs a server that is not on the machine, FastExec installs the pinned version by itself, in the background,
+into its own folder (no administrator, nothing on PATH); until it is ready, answers fall back to the name index and
+say so. It only needs the language's own toolchain to be there already: Go for `gopls`, Node.js for the TypeScript,
+Python, Shell, JSON and YAML servers, the .NET SDK for C#. See [Language servers](language-servers.md).
+
+**Safe, precise editing & in-turn verification.** `edit_file` replaces exact text, applies several edits all or nothing,
+can replace a whole function by name using the syntax tree, and supports `verify="affected"|"test"|"build"` to run the
+affected package's test/build in the same turn. It keeps line endings and the file's original encoding, strips leaked
+FastExec metadata blocks before writing, and writes files atomically. `read_file` decodes Windows-1252 and UTF-16 text itself.
+
+**Shorter answers, too.** Tool output is only half of the bill; the model's own replies are the other half. When
+an AI client connects, FastExec hands it a short set of response rules (answer first, no filler, code, commands, paths
+and errors kept exactly; full sentences for security warnings and irreversible steps). They are on by default; set
+`"concise_output": false` in `~/.fastexec/config.json` to turn them off, or `"concise_level": "ultra"` for the
+shortest form. Clients that ignore server instructions are unaffected.
+
+**Ready-made prompts.** FastExec ships prompts your client lists next to its own commands (in Claude Code:
+`/mcp__fastexec__<name>`): `commit` (terse Conventional Commit), `review` (one line per finding), `compress` (shrink a
+CLAUDE.md or other memory file, keeping a backup), `investigate`, `patch`, `refactor`, `build`, `verify` (working
+methods that keep an agent from guessing, over-editing or over-building) and `terse` (switch a conversation to short
+answers).
+
+**Tools that load on demand.** Only a small core is listed to the model. Specialized modules (file operations, session
+notes, SQL, HTTP with session, dev environment, hosts, Docker) are loaded with `tool_manage` when needed, so their schemas are not paid for on every turn.
+
+**Hints that teach.** When a cheaper call exists, the result carries one short line saying which one. Models follow
+these, and the next call is better.
+
+**Measured, locally.** Every call is recorded in a local SQLite database (tool, duration, sizes, outcome), and FastExec
+also records how much each technique removed. [The savings window](monitor.md) shows it.
+
+

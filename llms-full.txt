@@ -1,6 +1,6 @@
-# FastExec — Complete Technical Reference for LLMs (v0.9.14)
+# FastExec — Complete Technical Reference for LLMs (v0.9.16)
 
-> Single static Go binary MCP server + CLI that replaces fragmented shell, LSP, and code-graph MCP servers for Claude Code, Claude Desktop, OpenCode, Cursor, VS Code / Copilot, Windsurf, and Antigravity.
+> Single static Go binary MCP server + CLI that replaces fragmented shell, LSP, and code-graph MCP servers. Works with any MCP client and any model behind it (Claude, GPT, Gemini, DeepSeek, Qwen, local models); auto-registered in Claude Desktop, Claude Code, Codex, OpenCode, Cursor, VS Code / Copilot, Windsurf, Antigravity and Grok CLI. Measured on 30 days of real work across OpenCode, Claude Desktop, Antigravity and Codex (183,465 tool calls): tool output the model reads is 69% smaller.
 
 ## 1. Architecture
 
@@ -14,8 +14,8 @@
 
 ## 2. Prompt-Cache & Context Efficiency
 
-- **8 core tools (~6 KB total schema):** `tools/list` and MCP `initialize` `instructions` are tested byte-for-byte deterministic (`TestPromptCachePrefixStability`, `TestToolsListSizeCore`), keeping provider prompt caches warm across multi-turn sessions.
-- **No mid-session schema churn:** 5 optional modules (`files`, `handoff`, `sql`, `hosts`, `docker`) can be invoked directly via `tool_manage(action="call", module=..., tool=..., params=...)` without mutating `tools/list`.
+- **8 core tools with rich descriptions:** `tools/list` and MCP `initialize` `instructions` are tested byte-for-byte deterministic (`TestPromptCachePrefixStability`, `TestToolsListSizeCore`), keeping provider prompt caches warm across multi-turn sessions.
+- **No mid-session schema churn:** 7 optional modules (`files`, `handoff`, `sql`, `http`, `stack`, `hosts`, `docker`; `http` = request with a session per base URL: cookies + bearer token captured once via `save_token`, compact TOON/JSON response; `stack` = dev environment from a recipe in `.fastexec/stack.json` or `~/.fastexec/stacks/<repo>.json`: `up` starts what is down, waits for a health URL or port and logs in, plus `status`/`down`/`logs`/`init` (drafts the recipe from docker compose)) can be invoked directly via `tool_manage(action="call", module=..., tool=..., params=...)` without mutating `tools/list`.
 - **MCP `initialize` onboarding + optional concise mode:** sends a compact semantic workflow guide (`code_graph` -> `code_outline` -> `read_file` -> `edit_file`), optionally paired with `concise_output` (`normal` or `ultra`).
 - **Lossless TOON compaction:** `sql` (SQLite/DuckDB), `docker_ps`, uniform JSON arrays (`[...]`), and JSONL/NDJSON streams (`slog`, `journalctl -o json`) are encoded in TOON (`rows[N]{col1,col2}:`), cutting ~30–55% of tokens vs JSON with 100% fidelity.
 - **Redacted spill:** outputs exceeding size caps are cut to head + tail while the full redacted output (secrets masked) is saved to a local spill file readable on demand via `read_file`.
@@ -35,7 +35,7 @@
 5. `write_file(path, content, overwrite?, atomic?, host?)`: creates files safely (refuses overwriting non-empty files unless `overwrite: true`); automatically strips accidentally copied FastExec control headers/footers (`[FastExec RepoMap]`, `[FastExec Reminder ...]`, `--- inline_deps ---`) before writing.
 6. `exec(command | argv, cwd?, host?, input?, timeout_ms?)`: builds, tests, git writes, remote ops; 45 s default sync cap with full process-tree cleanup (Windows Job Objects / systemd scopes). Compacts build/test output (`go`, `dotnet`, `npm`/`jest`/`vitest`, `tsc`, `cargo`, `pytest`, `flutter`/`dart`, `gradle`/`mvn`), decodes PowerShell `#< CLIXML` stderr, strips repeated `journalctl` prefixes, groups large recursive listings and `git status --short` by directory, and reconciles measured savings against the exact final payload sent to the model. Auto-remediates `cat`->`read_file`, `ls`->`file_ops`, symbol `grep`/`rg`/`git grep`->`code_graph` (`--raw` escape), Unix lines on Windows->bash/pwsh, nudges standalone `grep`/`cat`/`find`/`ping`/`sleep`, and deduplicates repeated identical outputs.
 7. `job(action="start"|"wait"|"status"|"list"|"tail"|"stop", wait_ms?, ...)`: persistent background jobs for >30 s commands or dev servers (`start` supports `await=true`; `wait`/`status`/`tail` accept `wait_ms` up to 45 s, and repeated `status`/`tail` polling automatically blocks up to 15 s).
-8. `tool_manage(action="search"|"list"|"enable"|"disable"|"call", ...)`: access on-demand modules (`files`, `handoff`, `sql`, `hosts`, `docker`).
+8. `tool_manage(action="search"|"list"|"enable"|"disable"|"call", ...)`: access on-demand modules (`files`, `handoff`, `sql`, `http`, `stack`, `hosts`, `docker`).
 
 ### On-Demand Modules (5)
 - `files` (`file_ops`): `list`, `copy`, `move`, `delete`, `mkdir` without a shell.
@@ -52,7 +52,7 @@ Every `write_file` and `edit_file` validates the **whole resulting file** and re
 
 ## 5. Setup & Claude Code Integration
 
-- `fastexec setup`: auto-detects and registers FastExec in Claude Desktop (MSIX & legacy), Claude Code CLI, Antigravity, Cursor, VS Code / Copilot, Windsurf, and OpenCode.
+- `fastexec setup`: auto-detects and registers FastExec in Claude Desktop (MSIX & legacy), Claude Code CLI, Codex, OpenCode, Antigravity, Cursor, VS Code / Copilot, Windsurf and Grok CLI. Any other MCP client: run `fastexec` (no arguments) as a stdio server.
 - `fastexec setup --deny-native` / `--allow-native`: installs or removes a zero-dependency `fastexec hook claude-pretool` (`PreToolUse`) hook in `~/.claude/settings.json` routing Claude Code's built-in `Bash`, `Read`, `Edit`, `MultiEdit`, `Write`, `Grep`, and `Glob` to FastExec (keeping `.pdf`/`.ipynb` native).
 - Codex (ChatGPT app/CLI): `fastexec setup` and updates install, by default, a rule in `~/.codex/AGENTS.md` and a `fastexec hook codex-pretool` (`PreToolUse`) hook in `~/.codex/hooks.json` that routes Codex's built-in shell and `apply_patch` to FastExec's `read_file`/`edit_file`/`write_file`/`exec`. Trust the hook once in Codex (Settings > Hooks or `/hooks`). `--allow-native` removes it (remembered).
 - Every local `edit_file`/`write_file` on code is checked by FastExec (Go build + tests of edited packages; TypeScript, JavaScript, React, Python, Dart/Flutter, C#, Zig); a pass is silent, a failure comes in the reply. Models should never run builds or tests to check edits. `"auto_verify": "off"` disables.
