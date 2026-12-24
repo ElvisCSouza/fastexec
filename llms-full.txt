@@ -1,0 +1,78 @@
+# FastExec — Complete Technical Reference for LLMs (v0.11.8)
+
+> Single static Go binary MCP server + CLI that replaces fragmented shell, LSP, and code-graph MCP servers. Works with any MCP client and any model behind it (Claude, GPT, Gemini, DeepSeek, Qwen, local models); auto-registered in Claude Desktop, Claude Code, Codex, OpenCode, Cursor, VS Code / Copilot, Windsurf, Antigravity and Grok CLI. Controlled benchmark on open-source projects: with Claude Opus 5.6 in Claude Code, single requests cost 35% less, large refactorings 27% less and long conversations 6% less, with every check passed on both sides.
+
+## 1. Architecture
+
+- **Local daemon + STDIO MCP proxies:** AI clients spawn `fastexec` over MCP STDIO; calls forward to a resident local daemon (`127.0.0.1:9146`) for sub-5 ms overhead (median ~2 ms, p95 ~6 ms).
+- **Remote daemon (`server-exec`, Zig 0.13):** optional lightweight binary on Linux/Windows hosts over pooled TCP (`:9142`, ~2–4 ms LAN latency) with token authentication.
+- **Local SQLite storage (`<data_dir>`):**
+  - `fastexec.db`: per-call telemetry (`audit` + `saving` tables), WAL mode, bounded DSN `cache_size=-2048` and `wal_autocheckpoint=1000`.
+  - `outputs.db`: compressed raw vs delivered outputs for local inspection (configurable retention, default 14 days, can be turned off).
+  - `graph.db`: incremental per-repository code graph (`code_meta`, `code_files`, `code_symbols`, `code_edges`).
+- **Local-only Monitor (`127.0.0.1:9149`):** embedded web dashboard served only on localhost with random per-machine token (`~/.fastexec/monitor.token`). Nothing is exposed to the network.
+
+## 2. Prompt-Cache & Context Efficiency
+
+- **8 core tools with rich descriptions:** `tools/list` and MCP `initialize` `instructions` are tested byte-for-byte deterministic (`TestPromptCachePrefixStability`, `TestToolsListSizeCore`), keeping provider prompt caches warm across multi-turn sessions.
+- **No mid-session schema churn:** 7 optional modules (`files`, `handoff`, `sql`, `http`, `stack`, `hosts`, `docker`; `http` = request with a session per base URL: cookies + bearer token captured once via `save_token`, compact TOON/JSON response; `stack` = dev environment from a recipe in `.fastexec/stack.json` or `~/.fastexec/stacks/<repo>.json`: `up` starts what is down, waits for a health URL or port and logs in, plus `status`/`down`/`logs`/`init` (drafts the recipe from docker compose)) can be invoked directly via `tool_manage(action="call", module=..., tool=..., params=...)` without mutating `tools/list`.
+- **MCP `initialize` onboarding + optional concise mode:** sends a compact semantic workflow guide (`code_graph` -> `code_outline` -> `read_file` -> `edit_file`), optionally paired with `concise_output` (`normal` or `ultra`).
+- **Code sent with the request (Claude Code hook, OpenCode plugin):** adds to each request the files and functions it names, who uses them, the types and how the project writes its tests. No model involved; with a paid provider the history is never changed, so the prompt cache stays valid.
+- **Lossless TOON compaction:** `sql` (SQLite/DuckDB), `docker_ps`, uniform JSON arrays (`[...]`), and JSONL/NDJSON streams (`slog`, `journalctl -o json`) are encoded in TOON (`rows[N]{col1,col2}:`), cutting ~30–55% of tokens vs JSON with 100% fidelity.
+- **Redacted spill:** outputs exceeding size caps are cut to head + tail while the full redacted output (secrets masked) is saved to a local spill file readable on demand via `read_file`.
+
+## 3. Tool Surface
+
+### Core Tools (8)
+1. `code_graph(action="callers"|"def"|"impact"|"index", repo_path, symbol|target, max?, depth?)`: incremental local repo graph; LSP-exact for Go/TS/C# when language server is installed, else by name.
+2. `code_outline(path, symbol?, host?, max?)`: file declarations (`L<line>: <signature>`) or repo-wide declaration search in one call.
+3. `read_file(path, symbol?|ranges?|start_line/end_line?|pattern?|query?|offset/limit?, inline_deps?, host?, context?)`:
+   - File slices, AST symbol extraction, BM25 section search, regex filter, and diff-on-reread when localized edits occur.
+   - Automatic Context Inlining (`inline_deps`): appends up to 8 referenced sibling declarations (cap 2 KB) on `symbol=`, `ranges=`, and short slices (<= 200 lines) without mutating file text.
+   - Passing a local directory + `pattern` runs a pure-Go search skipping `.git`/`node_modules`/vendor/binaries (grouped per file, no shell spawn); symbol-like queries auto-route to `code_graph`.
+   - Reading `.png`/`.jpg`/`.jpeg`/`.webp`/`.gif` (<= 10 MB) returns official MCP `{type: "image", data, mimeType}` blocks.
+   - Reading `.pdf` (<= 10 MB, local) extracts plain text (uncompressed and FlateDecode streams) with line slicing and `pattern` search.
+4. `edit_file(path, target+replacement | edits:[...] | symbol+position, occurrence?, replace_all?, verify?, host?)`: exact replacement, atomic multi-hunk batch (accepts `old_text`/`new_text`/`old_string`/`new_string` aliases), or AST symbol edit; preserves LF/CRLF and encoding (UTF-8, Windows-1252, UTF-16). Optional `verify="affected"|"test"|"build"` runs the edited package's test/build in the same turn (Go, TS, Python, Zig, C#) and returns `[verify] PASS (...) | ready to stop.` or compacted errors.
+5. `write_file(path, content, overwrite?, atomic?, host?)`: creates files safely (refuses overwriting non-empty files unless `overwrite: true`); automatically strips accidentally copied FastExec control headers/footers (`[FastExec RepoMap]`, `[FastExec Reminder ...]`, `--- inline_deps ---`) before writing.
+6. `exec(command | argv, cwd?, host?, input?, timeout_ms?)`: builds, tests, git writes, remote ops; 45 s default sync cap with full process-tree cleanup (Windows Job Objects / systemd scopes). Compacts build/test output (`go`, `dotnet`, `npm`/`jest`/`vitest`, `tsc`, `cargo`, `pytest`, `flutter`/`dart`, `gradle`/`mvn`), decodes PowerShell `#< CLIXML` stderr, strips repeated `journalctl` prefixes, groups large recursive listings and `git status --short` by directory, and reconciles measured savings against the exact final payload sent to the model. Auto-remediates `cat`->`read_file`, `ls`->`file_ops`, symbol `grep`/`rg`/`git grep`->`code_graph` (`--raw` escape), Unix lines on Windows->bash/pwsh, nudges standalone `grep`/`cat`/`find`/`ping`/`sleep`, and deduplicates repeated identical outputs.
+7. `job(action="start"|"wait"|"status"|"list"|"tail"|"stop", wait_ms?, ...)`: persistent background jobs for >30 s commands or dev servers (`start` supports `await=true`; `wait`/`status`/`tail` accept `wait_ms` up to 45 s, and repeated `status`/`tail` polling automatically blocks up to 15 s).
+8. `tool_manage(action="search"|"list"|"enable"|"disable"|"call", ...)`: access on-demand modules (`files`, `handoff`, `sql`, `http`, `stack`, `hosts`, `docker`).
+
+### On-Demand Modules (7)
+- `files` (`file_ops`): `list`, `copy`, `move`, `delete`, `mkdir` without a shell.
+- `handoff`: deterministic session handoff notes (`save`, `latest`, `search`, `list`), no LLM, secrets redacted.
+- `sql`: local/remote SQLite and local DuckDB analytic sessions returning lossless TOON.
+- `http`: one call per request with a session per base URL (cookies and token kept).
+- `stack`: the dev environment from a recipe: `up`, `status`, `down`, `logs`, `init`.
+- `hosts`: `ping`, `get_file`, `put_file` (chunked atomic transfer).
+- `docker`: `docker_ps` (TOON) and `docker_logs`.
+
+## 4. Instant Validation on Write & Edit (Layer 1 + Layer 2)
+
+Every `write_file` and `edit_file` validates the **whole resulting file** and reports only newly introduced errors:
+- **Layer 1 (in-process / best-effort toolchain, milliseconds):** `.go`, `.cs` (Roslyn), `.json`, `.yml`/`.yaml`, `.xml`/`.svg`/`.csproj`/`.xaml`/`.plist`, `.toml`, `.css`, `.html`/`.htm` (inline `<style>`, JSON `<script>`, and JS `<script>` ignoring `{{...}}` templates), `.sql` (SQLite syntax only), `.js`/`.ts`/`.tsx`, `.py`, `.dart`, `.sh`/`.bash`, `.ps1`, `.zig`, `.c`/`.h`.
+- **Layer 2 (optional LSPs, installed only with user consent via `fastexec lsp install`):** `gopls`, `csharp-ls`, `typescript-language-server`, `pyright`, `rust-analyzer`, `dart language-server`, `zls` — pinned versions under `<data_dir>/lsp/`, never added to system `PATH`.
+- **Proof in the reply:** FastExec then builds and runs the tests that reach the edit and answers with the result, one line per failing test for `dotnet test`. For Go it also lists the changed lines no test ran.
+- **Mistakes that compile:** a `case` label that can never match, a name one letter away from the one in the request, a standard function that accepts more than the request allows.
+
+## 5. Setup & Claude Code Integration
+
+- `fastexec setup`: auto-detects and registers FastExec in Claude Desktop (MSIX & legacy), Claude Code CLI, Codex, OpenCode, Antigravity, Cursor, VS Code / Copilot, Windsurf and Grok CLI. Any other MCP client: run `fastexec` (no arguments) as a stdio server.
+- `fastexec setup --deny-native` / `--allow-native`: installs or removes a zero-dependency `fastexec hook claude-pretool` (`PreToolUse`) hook in `~/.claude/settings.json` routing Claude Code's built-in `Bash`, `Read`, `Edit`, `MultiEdit`, `Write`, `Grep`, and `Glob` to FastExec (keeping `.pdf`/`.ipynb` native).
+- Codex (ChatGPT app/CLI): `fastexec setup` and updates install, by default, a rule in `~/.codex/AGENTS.md` and a `fastexec hook codex-pretool` (`PreToolUse`) hook in `~/.codex/hooks.json` that routes Codex's built-in shell and `apply_patch` to FastExec's `read_file`/`edit_file`/`write_file`/`exec`. Trust the hook once in Codex (Settings > Hooks or `/hooks`). `--allow-native` removes it (remembered).
+- Every local `edit_file`/`write_file` on code is checked by FastExec (Go build + tests of edited packages; TypeScript, JavaScript, React, Python, Dart/Flutter, C#, Zig); a pass is silent, a failure comes in the reply. Models should never run builds or tests to check edits. `"auto_verify": "off"` disables.
+- Auto-update checks every 4 hours (wall-clock, immune to laptop sleep) and stages verified binaries on disk without interrupting running background jobs.
+
+## 6. Monitor & Telemetry
+
+- `fastexec monitor` / `fastexec tray`: local-only dashboard (`127.0.0.1:9149`) with:
+  - **Tokens / Cost / Time / Failures avoided:** separates `measured` vs `estimate`, calibrated per session.
+  - **Graph view (`/api/graph`, `/api/graph/repos`, `/api/graph/map`):** semantic adoption % vs local `grep`, missed opportunities, and paginated collapsible list of every indexed repository graph (lazy single-SVG mount, LRU cache of 6 repos, live pulse animation).
+  - **Live map:** real-time apps -> sessions -> hosts view.
+- `fastexec stats --measure`: reports measured vs estimated tokens, harm signals (`retry_after_cut`, `raw_flag`, `repeated_hint`), and per-call overhead.
+
+## 7. Security & Privacy Model
+
+- **Local execution:** runs with the user's OS permissions; includes `broadScan` protection (blocks recursive `/` or `C:\` scans), `deploy_guard` (configurable protected paths/hosts), `session_tx` rollback snapshots, `leak_guard` (strips accidentally copied FastExec control headers/footers on `write_file`/`edit_file` and never attaches reminders to `read_file`), and regex-based secret redaction before writing spill files or handoff notes.
+- **Release integrity:** binaries ship with `SHA256SUMS` and ed25519-signed `release.txt`.
+- **Privacy:** commands, files, and outputs stay local. Telemetry can be disabled via `"telemetry": false` or `FASTEXEC_TELEMETRY=0`.
