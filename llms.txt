@@ -9,7 +9,7 @@ FastExec exposes 8 core tools (byte-for-byte deterministic tool list and instruc
 - [README](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/README.md): Overview, installation (`fastexec setup` / installer), core tools, language servers, remote hosts, privacy, and monitor usage.
 - [Full LLM Reference](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/llms-full.txt): Single-fetch technical reference covering architecture, all 8 core tools + 7 on-demand modules, output compaction (including TOON), Layer 1 syntax validators, prompt-cache stability, security model, and monitor endpoints.
 - Topic docs: [how it works](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/how-it-works.md), [tools, modules and guards](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/tools.md), [install/update/uninstall](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/install.md), [savings window](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/monitor.md), [language servers](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/language-servers.md), [remote machines](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/remote.md), [output filters](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/output-filters.md), [privacy](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/docs/privacy.md).
-- [Changelog](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/CHANGELOG.md): What changed in the main versions, up to v0.11.10.
+- [Changelog](https://raw.githubusercontent.com/ElvisCSouza/fastexec/main/CHANGELOG.md): What changed in the main versions, up to v0.11.11.
 
 ## Benchmarks & Evidence
 

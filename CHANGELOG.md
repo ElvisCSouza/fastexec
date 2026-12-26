@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.11.11 - 2026-12-26
+
+- **Fixed: PowerShell language servers stayed in memory.** One could be left behind each time the FastExec service restarted or
+  updated. Every language server now ends together with the service, also when the service is killed. Copies left by an earlier
+  version go away when you sign out or restart the computer.
+- **Fixed: exact answers for Kotlin were gone.** The Kotlin server FastExec installed had expired, and searches fell back to
+  matching by name. The new build (271.6135.0) is installed by itself on the first Kotlin query.
+- **A language server that no longer starts is replaced by itself** when FastExec installed it and has another version of it.
+  A copy you installed yourself is never touched.
+- **The log says why a language server did not start,** instead of only `EOF`.
+- **Security:** `gobwas/ws` updated to 1.5.0 (GO-2026-6940).
+
+No new benchmark in this version: the published numbers are those of v0.11.9.
+
 ## v0.11.10 - 2026-12-25
 
 - **A local job that fails brings the reason along, in any language.** The reply used to show only the end of the log, while the

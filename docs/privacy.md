@@ -5,7 +5,7 @@
 - FastExec makes no network connections on its own, with three exceptions you can turn off:
   - **Updates:** once a day it reads the latest release of this repository on GitHub (sending nothing about you). See
     [Updates](install.md#updates). Set `"auto_update": "off"` to stop it.
-  - **Language servers:** when a project needs a language server that is missing, it downloads the pinned server from
+  - **Language servers:** when a project needs a language server that is missing, or the copy FastExec installed is outdated and no longer starts, it downloads the pinned server from
     that server's own origin (see [Language servers](language-servers.md)). Set `"lsp_auto_install": false` to stop it.
   - **Usage reports:** once a day, an anonymous summary of how FastExec was used. See [Usage reports](#usage-reports).
 - It records usage statistics (tool, duration, size of output, and how much each technique removed) in a local database

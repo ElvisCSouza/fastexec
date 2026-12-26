@@ -1,4 +1,4 @@
-# FastExec — Complete Technical Reference for LLMs (v0.11.10)
+# FastExec — Complete Technical Reference for LLMs (v0.11.11)
 
 > Single static Go binary MCP server + CLI that replaces fragmented shell, LSP, and code-graph MCP servers. Works with any MCP client and any model behind it (Claude, GPT, Gemini, DeepSeek, Qwen, local models); auto-registered in Claude Desktop, Claude Code, Codex, OpenCode, Cursor, VS Code / Copilot, Windsurf, Antigravity and Grok CLI. Controlled benchmark on open-source projects: with Claude Opus 5.6 in Claude Code, single requests cost 47% less, large changes 25% less, long conversations 21% less and other everyday tasks 29% less, with every check passed with FastExec.
 
