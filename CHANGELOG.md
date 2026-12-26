@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.11.10 - 2026-12-25
+
+- **A local job that fails brings the reason along, in any language.** The reply used to show only the end of the log, while the
+  failure is often in the middle. Failed tests, panics, data races and compiler errors now come first, with their line in the
+  log, followed by its last lines.
+- **A wrong table or column name in SQLite comes back with the right ones,** in the `sql` tool and when a command calls
+  `sqlite3`. When the command does not show which database it opens, the reply stays as it was.
+
+No new benchmark in this version: the published numbers are those of v0.11.9.
+
 ## v0.11.9 - 2026-12-25
 
 - **Cheaper work with Claude Opus 5.6 in Claude Code, measured again and on more kinds of task.** Single requests cost 47% less

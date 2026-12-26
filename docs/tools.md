@@ -27,7 +27,7 @@ With `finish` turned on for a repository, a 9th tool closes the work in one call
 |---|---|---|
 | `files` | `file_ops` | `list`, `copy`, `move`, `delete`, `mkdir` without a shell; `path` takes a list, and `ops=[{action,path,target},...]` does several at once |
 | `handoff` | `handoff` | Save, list, search and read session notes for the next session (no model involved, secrets masked) |
-| `sql` | `sql` | SQLite and DuckDB queries, result as a compact TOON table |
+| `sql` | `sql` | SQLite and DuckDB queries, result as a compact TOON table; in SQLite, a wrong table or column name comes back with the ones that exist |
 | `http` | `http` | HTTP calls with a session per address (see [HTTP with a session](#http-with-a-session)) |
 | `stack` | `stack` | The project's dev environment in one call (see [Dev environment](#dev-environment-stack)) |
 | `hosts` | `ping`, `get_file`, `put_file` | Latency to the configured machines and file transfer |
@@ -41,6 +41,9 @@ Call example: `tool_manage(action="call", tool="sql", params={"database": "app.d
 background, the type check, the build and the tests of what changed. A pass is silent; a failure comes in the edit reply
 or in the next answer of any tool. The model is told never to build or test to check its own work, and a manual build
 or test of a module that passed and has not changed is not run.
+
+**A failed job says why.** When a local job ends with an error, the reply brings the failed tests, panics and compiler errors found
+anywhere in its log, with the line where each one is, and then the last lines.
 
 **Formatting.** Go (`gofmt`) and Zig (`zig fmt`) files are formatted on save. In other languages the repository's own
 formatter runs when the repository declares it (a `prettier`, `ruff`, `black` or `clang-format` config in the tree) and
