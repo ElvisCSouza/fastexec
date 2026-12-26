@@ -24,6 +24,22 @@ Each line adds up the averages of its tasks. Every task, with its number of runs
 | **Other everyday work** | 27 | **-40%** | 4.74 | 3.35 | **-29%** | 3.8 → 2.5 | 98% | 100% |
 | **Everything** | 67 | **-39%** | 36.91 | 26.53 | **-28%** | 6.7 → 4 | 99% | 100% |
 
+**Time.** From the request to the answer, tools and tests included, in the same runs:
+
+| Work | Tasks | Native, min | FastExec, min | Time | Faster with FastExec |
+|---|---:|---:|---:|---:|---:|
+| All single requests | 32 | 24.6 | 12.8 | -48% | 31 |
+| Large changes | 5 | 21.4 | 15.4 | -28% | 5 |
+| Conversations | 3 | 42.7 | 32.5 | -24% | 3 |
+| Other everyday work | 27 | 17.4 | 12.5 | -28% | 21 |
+| **Everything** | 67 | 106.0 | 73.2 | **-31%** | 60 |
+
+Two native runs were far slower than the other runs of the same task (320 s against 56 s, and 134 s against 8 s). Without them, single requests are at -40% and
+everything at -29%. Time also depends on how busy the provider is, and the two sides did not run at the same hour, so read it as less exact than tokens and cost.
+
+**Failed tool calls** are rare and about the same on both sides (about 7 in the 67 tasks). FastExec's gain in errors is in the
+result, not in that count.
+
 Three tasks cost more with FastExec: the same change in many configuration files (+28%), questions about the code of a small
 library (+20%) and questions about a database (+19%).
 
@@ -40,6 +56,8 @@ both sides. That is the better guide to code FastExec has never seen.
 | Dart | 8 | -86% | -58% | 23.2 → 6.9 | 94% | 91% |
 | Python | 8 | -71% | -22% | 27 → 13.2 | 89% | 91% |
 | **All** | 32 | **-81%** | **-46%** | 23.6 → 8.4 | 97% | 94% |
+
+In time, the 32 tasks took 122.8 minutes with the native tools and 63.5 with FastExec (-48%), on the same machine.
 
 ## Setup
 

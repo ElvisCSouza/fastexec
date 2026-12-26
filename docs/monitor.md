@@ -1,6 +1,6 @@
 # See what FastExec saves you
 
-[← README](../README.md)
+[← Documentation](README.md)
 
 ```
 fastexec monitor      # opens the savings window

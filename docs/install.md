@@ -1,6 +1,26 @@
 # Install, update and uninstall
 
-[← README](../README.md)
+[← Documentation](README.md)
+
+## Supported apps
+
+FastExec is a standard MCP server over stdio, so it is not tied to an app or a model. The installer finds these apps
+and registers FastExec in each one (keeping your other settings and a backup):
+
+| App | Where FastExec is registered |
+|---|---|
+| Claude Desktop (including its Code tab) | `claude_desktop_config.json` |
+| Claude Code | `~/.claude.json` |
+| Codex | `~/.codex/config.toml` |
+| OpenCode | `~/.config/opencode/opencode.json` |
+| Cursor | `~/.cursor/mcp.json` |
+| VS Code (agent mode) | `mcp.json` in the user settings folder |
+| Windsurf | `~/.codeium/windsurf/mcp_config.json` |
+| Antigravity | `~/.gemini/antigravity/mcp_config.json` |
+| Grok CLI | `~/.grok/config.toml` |
+
+Any other MCP client works too: point it at `fastexec` (no arguments) as a stdio server. The model behind the app does
+not matter: Claude, GPT, Gemini, DeepSeek, Qwen, Grok or a local model all get the same tools.
 
 ## Install
 
@@ -12,7 +32,7 @@ session that can run commands on your computer**, paste the prompt below and ans
 command and asks before it changes anything.
 
 ````text
-You are helping me install FastExec on this brand-new Windows PC. FastExec is a free, open MCP server from
+You are helping me install FastExec on this brand-new Windows PC. FastExec is a free MCP server from
 https://github.com/ElvisCSouza/fastexec. Work step by step. Before each step tell me in one sentence what you are
 about to do. Ask me before anything that changes the computer. Never run anything as administrator, never download from
 anywhere other than the releases page of that repository, and if anything looks different from what I describe here,

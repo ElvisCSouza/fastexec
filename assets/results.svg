@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -14 800 326" width="800" height="326" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">The same 67 tasks with native tools and with FastExec</title>
+  <desc id="d">Native tools count as 100 percent. With FastExec: time 69 percent, tokens 61 percent, cost 72 percent, turns 60 percent.</desc>
+  <style>
+    .b { fill: #ffffff; stroke: #d1d9e0 } .t { fill: #1f2328 } .m { fill: #59636e } .n { fill: #8c959f } .f { fill: #1a7f37 }
+    @media (prefers-color-scheme: dark) { .b { fill: #0d1117; stroke: #3d444d } .t { fill: #f0f6fc } .m { fill: #9198a1 } .n { fill: #656c76 } .f { fill: #3fb950 } }
+  </style>
+  <rect x="-19.5" y="-13.5" width="799" height="325" rx="8" class="b"/>
+  <text x="0" y="20" class="t" font-size="16" font-weight="600">The same 67 tasks, the same model, less of everything</text>
+  <rect x="0" y="36" width="12" height="12" rx="2" class="n"/><text x="18" y="46" class="m" font-size="13">native tools</text>
+  <rect x="112" y="36" width="12" height="12" rx="2" class="f"/><text x="130" y="46" class="m" font-size="13">with FastExec</text>
+  <g font-size="14">
+    <text x="0" y="91" class="t" font-weight="600">Time</text>
+    <rect x="80" y="70" width="480" height="13" rx="3" class="n"/><text x="570" y="81" class="m" font-size="12">106 min</text>
+    <rect x="80" y="86" width="331" height="13" rx="3" class="f"/><text x="421" y="97" class="m" font-size="12">73 min</text>
+    <text x="760" y="92" class="t" font-size="20" font-weight="700" text-anchor="end">-31%</text>
+    <text x="0" y="147" class="t" font-weight="600">Tokens</text>
+    <rect x="80" y="126" width="480" height="13" rx="3" class="n"/><text x="570" y="137" class="m" font-size="12">40.4 million</text>
+    <rect x="80" y="142" width="293" height="13" rx="3" class="f"/><text x="383" y="153" class="m" font-size="12">24.5 million</text>
+    <text x="760" y="148" class="t" font-size="20" font-weight="700" text-anchor="end">-39%</text>
+    <text x="0" y="203" class="t" font-weight="600">Cost</text>
+    <rect x="80" y="182" width="480" height="13" rx="3" class="n"/><text x="570" y="193" class="m" font-size="12">US$ 36.91</text>
+    <rect x="80" y="198" width="345" height="13" rx="3" class="f"/><text x="435" y="209" class="m" font-size="12">US$ 26.53</text>
+    <text x="760" y="204" class="t" font-size="20" font-weight="700" text-anchor="end">-28%</text>
+    <text x="0" y="259" class="t" font-weight="600">Turns</text>
+    <rect x="80" y="238" width="480" height="13" rx="3" class="n"/><text x="570" y="249" class="m" font-size="12">6.7 per task</text>
+    <rect x="80" y="254" width="287" height="13" rx="3" class="f"/><text x="377" y="265" class="m" font-size="12">4 per task</text>
+    <text x="760" y="260" class="t" font-size="20" font-weight="700" text-anchor="end">-40%</text>
+  </g>
+  <text x="0" y="292" class="m" font-size="12">Claude Opus 5.6 in Claude Code, December 2026. Method, limits and raw results: benchmark/</text>
+</svg>

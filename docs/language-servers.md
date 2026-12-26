@@ -1,6 +1,6 @@
 # Language servers
 
-[← README](../README.md)
+[← Documentation](README.md)
 
 With a language server, `code_graph` answers come from the compiler (exact, including references the name index
 cannot see, such as a type used as a base class or a generic argument) and each edit is checked right away. Without

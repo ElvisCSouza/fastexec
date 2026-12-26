@@ -1,6 +1,6 @@
 # Remote machines (optional)
 
-[← README](../README.md)
+[← Documentation](README.md)
 
 By default FastExec works on the local machine only. To run commands on other machines (a server, a Raspberry Pi, a
 VM, a router), you run a small daemon called `server-exec` on each of them and list them in FastExec's config.

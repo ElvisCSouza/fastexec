@@ -1,6 +1,6 @@
 # Privacy
 
-[← README](../README.md)
+[← Documentation](README.md)
 
 - FastExec makes no network connections on its own, with three exceptions you can turn off:
   - **Updates:** once a day it reads the latest release of this repository on GitHub (sending nothing about you). See

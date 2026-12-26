@@ -1,6 +1,6 @@
 # Your own output filters
 
-[← README](../README.md)
+[← Documentation](README.md)
 
 Add filters for the tools you run in `~/.fastexec/config.json`, under `"output_filters"`. They are checked before the
 built-in ones, and the first whose `match_command` matches the command is used:

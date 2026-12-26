@@ -1,6 +1,6 @@
 # Tools
 
-[← README](../README.md)
+[← Documentation](README.md)
 
 The assistant sees 8 core tools, each with a description rich enough for the model to use it well from the first call,
 plus on-demand modules called through `tool_manage(action="call")`. The tool list never changes mid-session, so the

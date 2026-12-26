@@ -1,136 +1,111 @@
 # FastExec
 
-FastExec gives AI assistants a fast, token-frugal way to run commands and work with files, on your computer and on
-remote machines. It is an [MCP](https://modelcontextprotocol.io) server, so it works with any AI app that speaks MCP,
-whatever model that app runs: Claude Desktop, Claude Code, Codex, OpenCode, Cursor, VS Code, Windsurf, Antigravity,
-Grok CLI and others ([details](#works-with-your-ai-app)).
+**Your AI assistant, working faster, for less, and checking its own work.**
 
-It is one self-contained program. No runtime to install, no account. Your commands, files and outputs never leave your
-machine; only an anonymous daily usage summary does (counts and timings, [details](docs/privacy.md#usage-reports), easy to turn off).
+FastExec gives AI coding agents a better pair of hands: it runs commands, finds, reads and edits code, and proves each change before
+the model moves on. It works with the AI app you already use. A non-profit community project, free to use, with
+[the source code opening soon](#a-community-project).
 
-- [What it is](#what-it-is) · [Works with your AI app](#works-with-your-ai-app) · [Install](#install) · [Measured results](#does-it-really-save-tokens)
-- Docs: [how it works](docs/how-it-works.md) · [tools, modules and guards](docs/tools.md) · [install, update, uninstall](docs/install.md) · [savings window](docs/monitor.md) · [language servers](docs/language-servers.md) · [remote machines](docs/remote.md) · [output filters](docs/output-filters.md) · [privacy](docs/privacy.md)
-- For LLMs & coding agents: [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt)
+[Install](#install) · [Why it is faster](#how-it-gets-there) · [How it works](#how-it-works) · [Documentation](docs/README.md) · [Benchmark](benchmark/README.md) · [Work in progress](#work-in-progress)
 
-## What it is
+![The same 67 tasks with native tools and with FastExec: time -31%, tokens -39%, cost -28%, turns -40%](assets/results.svg)
 
-An AI assistant that works on your computer needs hands: something that runs commands and reads and edits files.
-The built-in tools were not designed with the model's context window in mind. They return everything a command prints,
-let long commands hang until the client gives up, and make the model discover by trial and error that `cat` on a big
-file is a bad idea, that `sleep` wastes time, or that a quoted string needs different escaping in PowerShell than in
-cmd.exe. Every one of those mistakes costs tokens (money), time and, in long sessions, quality.
+## What you gain
 
-FastExec replaces those hands — and removes the need to stack separate shell, LSP, and code-graph MCP servers — with one static Go binary built around five ideas:
+| | With FastExec | |
+|---|---|---|
+| ⏱️ **Time** | **31% less**, and 48% less on single requests | Faster in 60 of 67 tasks |
+| 🧮 **Tokens** | **39% less**, and 62% less on single requests | More room before a long conversation fills up |
+| 💵 **Cost** | **28% less**, and 47% less on single requests | Counted at the real price of each kind of token |
+| ✅ **Errors** | **100% of the checks passed**, 99% without it | Each edit is built and tested before the reply comes back |
 
-1. **Say less.** The model only sees what it needs: cleaned output, lossless **TOON** (`rows[N]{col1,col2}:`) for tabular data (`sql`, `docker_ps`, uniform JSON arrays in `exec`), slices (`ranges`, `pattern`, `symbol`, `query`) instead of whole files, and outlines or graph lookups instead of walls of code.
-2. **Navigate semantically.** Built-in incremental per-repo code graph (`code_graph`, `code_outline`) plus optional real language servers (`gopls`, `csharp-ls`, `typescript-language-server`, `pyright`, `rust-analyzer`, `zls`) and instant post-edit diagnostics on `edit_file`/`write_file`.
-3. **Fail less & keep caches warm.** Common shell workarounds are fixed on the spot, or the call the model meant is run for it; the tool list and the session instructions are byte-for-byte deterministic, so the provider's prompt cache stays warm.
-4. **Never hang.** Calls always come back, with partial output if needed, and long work moves to background jobs.
-5. **Do the chores.** Every edit is checked (syntax, types, build, tests), formatted and its references updated without the model asking; the dev environment comes up in one call; APIs are called with a session that keeps the login. The model writes code; FastExec does the rest. See [what FastExec does for the model](docs/tools.md#what-fastexec-does-so-the-model-does-not-have-to).
+Measured with Claude Opus 5.6 in Claude Code, on fixes, features, refactorings, tests, questions and everyday chores in 15 languages and
+formats. A hidden checker decides whether each result is right. A small model running locally (Qwen4 35B) finished in 48% less time,
+with 81% fewer tokens. [The gains in detail](docs/advantages.md) · [Method, limits and raw data](benchmark/README.md)
+
+## How it gets there
+
+An AI agent works in turns, and on every turn it reads the whole conversation again. Most of the waste is in turns that did not need
+to exist: looking for the code, running the tests, asking whether a command has finished, repeating one that was written for another
+shell. FastExec removes the turn, or makes it smaller.
+
+| What usually happens | What FastExec does instead |
+|---|---|
+| The model spends turns finding the code | The code the request talks about goes **with the request** (Claude Code and OpenCode) |
+| It opens whole files | It gets the function, with the declarations it uses |
+| It edits, builds, tests and reads the diff, one turn each | **One edit** comes back already built and tested |
+| It takes one more turn to say "done" | If everything passes, the last edit **ends the turn** (Claude Code) |
+| It reads a thousand lines of log | It gets the errors first, with no noise, and the full text one call away |
+| It waits, polls, or hangs | Long work runs in the background, and the result arrives by itself |
+| It writes a command for the wrong shell | Each line goes to the shell that understands it (Windows) |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Your AI app<br/>and its model"] <-->|MCP| F
+    subgraph PC["Your computer"]
+        F["<b>FastExec</b><br/>one resident program"]
+        F <--> I["Code graph and<br/>language servers"]
+        F <--> C["Files, commands,<br/>builds and tests"]
+    end
+    F <-.->|optional| R["Your other machines"]
+```
+
+One self-contained program, written in Go, speaks [MCP](https://modelcontextprotocol.io), the standard that AI apps use to call
+tools. It stays resident, so the index of your code is always warm. Between the model and your computer it does three things:
+
+1. **Before the model works**, it finds the code that matters and sends only that.
+2. **While it works**, it runs what the model asks, cleans the output and answers costly habits with what was meant.
+3. **After each edit**, it formats, builds, runs the tests that reach the change and says what is proven and what is not.
+
+No model runs inside FastExec: it is all plain, repeatable code. The whole story, technique by technique:
+[how FastExec works](docs/how-it-works.md). What the model can call: [tools](docs/tools.md).
 
 ## Install
 
-Get the installer for your system from the [Releases](https://github.com/ElvisCSouza/fastexec/releases/latest) page
-(Windows, Linux and macOS, x86-64 and ARM64), check it against `SHA256SUMS`, run it and press **Install**. It finds
-your AI apps, registers FastExec in each one (keeping your other settings and a backup) and shows a list of checks that
-turn green before it says "FastExec is ready". No administrator rights. Then restart your AI apps.
+1. Get the installer from [Releases](https://github.com/ElvisCSouza/fastexec/releases/latest) (Windows, Linux and macOS, x86-64 and ARM64).
+2. Run it and press **Install**. It finds your AI apps, registers FastExec in each one, and keeps your settings and a backup.
+3. Restart your AI apps.
 
-On a new Windows PC you can also paste a ready-made prompt into Claude Desktop and let it install FastExec step by step,
-asking before every change. Details, the prompt, FastExec-only mode, updates and uninstall: [docs/install.md](docs/install.md).
+No administrator rights, no account, nothing else to install. You can also
+[paste a prompt into Claude Desktop](docs/install.md#paste-this-prompt-into-claude-desktop) and let it do the work, or undo everything
+with one button. [Installation guide](docs/install.md)
 
-## Works with your AI app
+**Works with** Claude Desktop, Claude Code, Codex, OpenCode, Cursor, VS Code, Windsurf, Antigravity, Grok CLI and
+[any other MCP client](docs/install.md#supported-apps), whatever the model behind it.
 
-FastExec is a standard MCP server over stdio, so it is not tied to an app or a model. The installer finds these apps
-and registers FastExec in each one (keeping your other settings and a backup):
+**See it on your own work:** `fastexec monitor` opens a window with what was saved, why, and the output of each call before and
+after. [The savings window](docs/monitor.md)
 
-| App | Where FastExec is registered |
+## Your code stays yours
+
+Commands, files and outputs never leave your computer. FastExec goes online only to look for updates, to download a language server
+that a project needs, and to send one anonymous summary of counts and timings a day. Each of the three can be turned off.
+[Privacy](docs/privacy.md)
+
+## Work in progress
+
+FastExec does not win everywhere yet. These are the known weak points, and each one is being worked on.
+
+| Today | The improvement in progress |
 |---|---|
-| Claude Desktop (including its Code tab) | `claude_desktop_config.json` |
-| Claude Code | `~/.claude.json` |
-| Codex | `~/.codex/config.toml` |
-| OpenCode | `~/.config/opencode/opencode.json` |
-| Cursor | `~/.cursor/mcp.json` |
-| VS Code (agent mode) | `mcp.json` in the user settings folder |
-| Windsurf | `~/.codeium/windsurf/mcp_config.json` |
-| Antigravity | `~/.gemini/antigravity/mcp_config.json` |
-| Grok CLI | `~/.grok/config.toml` |
+| Two of the biggest gains need Claude Code (one of them, also OpenCode). Other apps, Claude Desktop included, save less, and that is not measured yet | Bringing more of the work into FastExec itself, where every app benefits |
+| Long conversations gain less (cost -21%) | Making smaller what is read again on every turn |
+| A change that crosses several repositories gains less: about 15% in a first test | The next version sends the map of all the repositories with the request |
+| Three of the 67 tasks cost more, by 19% to 28% | They stay in the benchmark, as the target to beat |
+| The small local model passed 94% of the checks, against 97% with native tools | Pointing out in the reply the rules of the request that no test covers |
+| FastExec is developed and measured on Windows; the Linux and macOS versions have had much less testing | Tests on both, and reports from who uses them |
+| The source code is not public yet | Being prepared; see below |
 
-Any other MCP client works too: point it at `fastexec` (no arguments) as a stdio server. The model behind the app does
-not matter: Claude, GPT, Gemini, DeepSeek, Qwen, Grok or a local model all get the same tools, and the same output
-shaping happens before any of them reads a byte. Each app is detected by name in the savings window, so you can see
-what FastExec does in each one.
+Found another one? [Tell us](https://github.com/ElvisCSouza/fastexec/issues).
 
-## See what FastExec saves you
+## A community project
 
-`fastexec monitor` opens a window (or `fastexec tray` for an icon on Windows) with the tokens saved, why, and the
-calls behind every number, before and after. It reads only the local statistics. See [docs/monitor.md](docs/monitor.md).
+FastExec is a non-profit project, made for the people who work with AI every day. It is free, at home and at work, and **its source code will be
+published as open source soon**. Until then, this repository has the signed releases, the documentation and the benchmark data.
 
-## Does it really save tokens?
+You can help today: open an [issue](https://github.com/ElvisCSouza/fastexec/issues) with a bug, an idea or a task where FastExec did worse
+than your native tools (that one is gold). For a bug, include the output of `fastexec doctor`.
 
-The same model does the same programming task with the native tools of its app and with FastExec, and a hidden checker
-decides whether the result is right. The tasks are fixes, new features, programs from scratch, tests, refactorings and
-questions about the code, over open-source projects such as gh, SymPy, FluentValidation, cJSON and xml, plus the odd jobs of a
-normal day: a log to read, a script to fix, a database to query, the same change in many files.
-
-| Model and app | Work | Tokens processed | Cost | Turns per task | Checks passed, native | Checks passed, FastExec |
-|---|---|---:|---:|---:|---:|---:|
-| Claude Opus 5.6 in Claude Code | 32 single requests | **-62%** | **-47%** | 3.8 → 1.6 | 100% | 100% |
-| Claude Opus 5.6 in Claude Code | 5 large changes | **-48%** | **-25%** | 10.2 → 5.8 | 98% | 100% |
-| Claude Opus 5.6 in Claude Code | 3 conversations of 7 to 20 requests | **-34%** | **-21%** | 57 → 40.7 | 100% | 100% |
-| Claude Opus 5.6 in Claude Code | 27 other everyday tasks, 15 languages and formats | **-40%** | **-29%** | 3.8 → 2.5 | 98% | 100% |
-| Qwen4 35B, local, in OpenCode | 32 single requests | **-81%** | **-46%** | 23.6 → 8.4 | 97% | 94% |
-
-*Tokens* is everything the model processed in the whole task, on every turn. *Cost* weighs them by the price of each kind
-(new input 1, input written to the cache 2, input read from it 0.05, output 5), so it is the number to look at.
-
-What to expect:
-
-- **On code it has never seen, expect less.** FastExec was improved with these tasks in view. Four new tasks, run once
-  before any change was made because of them, cost 28% less.
-- **Long conversations gain less.** Much of their cost is the conversation read again on every turn and what the model
-  writes, and FastExec only makes part of it smaller. Starting a new conversation when the subject changes helps too.
-- **Some tasks cost more.** Three of the 67 did, by 19% to 28%: two short questions and one change in many files. When the
-  model already needs only two or three turns, there is little to remove.
-- **A smaller model gains more.** It takes more turns to find its way, and those are the turns that disappear.
-- **Fewer turns can also mean fewer second looks.** With FastExec the local model got wrong two hard fixes, and part of
-  a larger change, that it got right with the native tools; it got right four others that it had missed. Review what matters.
-- **Most of the gain with a frontier model comes from two things that need the app's help**: the code sent together with the
-  request (OpenCode and Claude Code) and the edit that ends the turn when everything passes (Claude Code). In the other apps,
-  expect smaller outputs rather than a much smaller bill.
-
-Tasks, method, limits and raw results: [`benchmark/`](benchmark/).
-
-### On your own work
-
-`fastexec monitor` measures it call by call, on your computer only: the size of what each tool would have returned and
-what the model received. Every reduction can be opened to see the output before and after. Not every call gets smaller: a
-short command comes back the same, and FastExec's own checks add a line or two. Your mix of work decides your number.
-
-## Tools
-
-| Tool | What it does |
-|---|---|
-| `code_graph`, `code_outline` | Callers, definitions, impact and declarations from an incremental code graph, exact with a language server |
-| `read_file` | A file or just the part needed: by symbol, lines, text block, regex or keywords |
-| `edit_file`, `write_file` | Precise edits, checked, formatted and with references updated |
-| `exec`, `job` | Commands and background work that never hang; `job` returns the result itself when it ends quickly |
-| `tool_manage` | Modules: files, session notes, SQL, **HTTP with a session**, **dev environment (`stack`)**, remote hosts, Docker |
-
-Shell habits that waste tokens are answered with what the model meant: a file read through the shell comes from `read_file`,
-a file edited through the shell is checked like any edit, a rebuild of what already passed does not run. On Windows each line
-goes to the shell that understands it (PowerShell, cmd or bash) without the model saying which. Everything in
-[docs/tools.md](docs/tools.md). Optional pieces: [language servers](docs/language-servers.md),
-[remote machines](docs/remote.md), [your own output filters](docs/output-filters.md).
-
-## Privacy
-
-Commands, files and outputs stay on your computer. FastExec connects out only to check for updates, to download a
-language server a project needs, and to send one anonymous usage summary a day; each can be turned off. See
-[docs/privacy.md](docs/privacy.md).
-
-## Support and license
-
-Questions and bug reports: open an [issue](https://github.com/ElvisCSouza/fastexec/issues). Please run `fastexec doctor`
-and include its output.
-
-FastExec is free to use under the terms in [LICENSE.md](LICENSE.md).
+[Documentation](docs/README.md) · [Changelog](CHANGELOG.md) · [License](LICENSE.md) · For AI agents: [llms.txt](llms.txt), [llms-full.txt](llms-full.txt)
