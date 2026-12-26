@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 250" width="800" height="250" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">Where FastExec sits</title>
+  <desc id="d">Your AI app talks to FastExec over MCP. FastExec, on your computer, uses a code graph and language servers, and runs files, commands, builds and tests. It can also reach your other machines.</desc>
+  <style>
+    .b { fill: #ffffff; stroke: #d1d9e0 } .p { fill: #f6f8fa; stroke: #d1d9e0 } .g { fill: #dafbe1; stroke: #1a7f37 }
+    .t { fill: #1f2328 } .m { fill: #59636e } .l { stroke: #59636e; stroke-width: 1.5; fill: none } .a { fill: #59636e }
+    @media (prefers-color-scheme: dark) {
+      .b { fill: #0d1117; stroke: #3d444d } .p { fill: #151b23; stroke: #3d444d } .g { fill: #12261e; stroke: #3fb950 }
+      .t { fill: #f0f6fc } .m { fill: #9198a1 } .l { stroke: #9198a1 } .a { fill: #9198a1 }
+    }
+  </style>
+  <defs>
+    <marker id="e" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" class="a"/></marker>
+  </defs>
+  <rect x=".5" y=".5" width="799" height="249" rx="8" class="b"/>
+  <rect x="224" y="20" width="556" height="150" rx="8" class="p"/>
+  <text x="240" y="43" class="m" font-size="13">Your computer</text>
+  <g text-anchor="middle">
+    <rect x="20" y="70" width="140" height="70" rx="6" class="p"/>
+    <text x="90" y="100" class="t" font-size="15" font-weight="600">Your AI app</text><text x="90" y="120" class="m" font-size="12">and its model</text>
+    <text x="196" y="96" class="m" font-size="12">MCP</text>
+    <rect x="240" y="62" width="170" height="86" rx="6" class="g"/>
+    <text x="325" y="98" class="t" font-size="18" font-weight="700">FastExec</text><text x="325" y="120" class="m" font-size="12">one resident program</text>
+    <rect x="500" y="48" width="260" height="46" rx="6" class="b"/>
+    <text x="630" y="76" class="t" font-size="14">Code graph and language servers</text>
+    <rect x="500" y="110" width="260" height="46" rx="6" class="b"/>
+    <text x="630" y="138" class="t" font-size="14">Files, commands, builds and tests</text>
+    <rect x="240" y="192" width="170" height="40" rx="6" class="p" stroke-dasharray="4 3"/>
+    <text x="325" y="217" class="t" font-size="13">Your other machines</text>
+  </g>
+  <text x="422" y="217" class="m" font-size="12">optional</text>
+  <path d="M164 105H236" class="l" marker-start="url(#e)" marker-end="url(#e)"/>
+  <path d="M414 92C450 92 460 71 496 71" class="l" marker-start="url(#e)" marker-end="url(#e)"/>
+  <path d="M414 118C450 118 460 133 496 133" class="l" marker-start="url(#e)" marker-end="url(#e)"/>
+  <path d="M325 152V188" class="l" stroke-dasharray="4 3" marker-start="url(#e)" marker-end="url(#e)"/>
+</svg>

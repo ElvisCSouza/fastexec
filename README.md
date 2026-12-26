@@ -41,20 +41,7 @@ shell. FastExec removes the turn, or makes it smaller.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A["Your AI app and its model"]
-    subgraph PC["Your computer"]
-        F["FastExec, always ready"]
-        I["Code graph and language servers"]
-        C["Files, commands, builds and tests"]
-    end
-    R["Your other machines, optional"]
-    A -->|MCP| F
-    F --> I
-    F --> C
-    F -.-> R
-```
+![Your AI app talks to FastExec over MCP; FastExec uses a code graph and language servers, and runs files, commands, builds and tests on your computer](assets/overview.svg)
 
 One self-contained program, written in Go, speaks [MCP](https://modelcontextprotocol.io), the standard that AI apps use to call
 tools. It stays resident, so the index of your code is always warm. Between the model and your computer it does three things:

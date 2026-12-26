@@ -13,37 +13,10 @@ FastExec is a single static binary written in Go. The techniques below are the w
 
 ## 1. Between the request and the answer
 
-A fix, first with the tools an AI app usually brings, then with FastExec. After each dashed arrow the model reads the whole
-conversation again: that is one turn.
+A **turn** is one round trip: the model asks for something, gets the answer and reads the whole conversation again. FastExec exists to
+make turns unnecessary, and to make smaller the ones that remain.
 
-```mermaid
-sequenceDiagram
-    participant M as Model
-    participant N as Native tools
-    Note over M,N: Without FastExec
-    M->>N: search for the name
-    N-->>M: 40 matches
-    M->>N: open two files
-    N-->>M: two whole files
-    M->>N: edit
-    N-->>M: saved
-    M->>N: run the tests
-    N-->>M: the whole log
-    Note over M: "Done."
-```
-
-```mermaid
-sequenceDiagram
-    participant M as Model
-    participant F as FastExec
-    Note over M,F: With FastExec, in Claude Code
-    F-->>M: the request, with the functions it is about
-    M->>F: edit, with the closing sentence
-    Note over F: formats, builds, runs the tests that reach it
-    F-->>M: all passed: the sentence is the answer
-```
-
-The drawing is an example. In the benchmark, the average single request went from 3.8 turns to 1.6.
+![One fix: five turns with native tools, one turn with FastExec in Claude Code](../assets/one-fix.svg)
 
 ### A resident local process
 

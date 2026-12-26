@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" width="800" height="330" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">One fix, turn by turn</title>
+  <desc id="d">With native tools: search, open files, edit, run the tests, say it is done: five turns. With FastExec in Claude Code: the code arrives with the request, and one edit comes back built, tested and finished: one turn.</desc>
+  <style>
+    .b { fill: #ffffff; stroke: #d1d9e0 } .p { fill: #f6f8fa; stroke: #d1d9e0 } .g { fill: #dafbe1; stroke: #1a7f37 }
+    .t { fill: #1f2328 } .m { fill: #59636e } .n { fill: #59636e } .k { fill: #1a7f37 } .w { fill: #ffffff }
+    @media (prefers-color-scheme: dark) {
+      .b { fill: #0d1117; stroke: #3d444d } .p { fill: #151b23; stroke: #3d444d } .g { fill: #12261e; stroke: #3fb950 }
+      .t { fill: #f0f6fc } .m { fill: #9198a1 } .n { fill: #656c76 } .k { fill: #238636 }
+    }
+  </style>
+  <rect x=".5" y=".5" width="799" height="329" rx="8" class="b"/>
+  <text x="20" y="34" class="t" font-size="16" font-weight="600">With native tools: 5 turns</text>
+  <text x="410" y="34" class="t" font-size="16" font-weight="600">With FastExec, in Claude Code: 1 turn</text>
+  <g font-size="14">
+    <rect x="20" y="50" width="360" height="42" rx="6" class="p"/><circle cx="42" cy="71" r="11" class="n"/><text x="42" y="76" class="w" font-size="12" text-anchor="middle">1</text><text x="64" y="76" class="t">Search for the name</text><text x="368" y="76" class="m" font-size="12" text-anchor="end">40 matches</text>
+    <rect x="20" y="100" width="360" height="42" rx="6" class="p"/><circle cx="42" cy="121" r="11" class="n"/><text x="42" y="126" class="w" font-size="12" text-anchor="middle">2</text><text x="64" y="126" class="t">Open the files</text><text x="368" y="126" class="m" font-size="12" text-anchor="end">two whole files</text>
+    <rect x="20" y="150" width="360" height="42" rx="6" class="p"/><circle cx="42" cy="171" r="11" class="n"/><text x="42" y="176" class="w" font-size="12" text-anchor="middle">3</text><text x="64" y="176" class="t">Edit</text><text x="368" y="176" class="m" font-size="12" text-anchor="end">saved</text>
+    <rect x="20" y="200" width="360" height="42" rx="6" class="p"/><circle cx="42" cy="221" r="11" class="n"/><text x="42" y="226" class="w" font-size="12" text-anchor="middle">4</text><text x="64" y="226" class="t">Run the tests</text><text x="368" y="226" class="m" font-size="12" text-anchor="end">the whole log</text>
+    <rect x="20" y="250" width="360" height="42" rx="6" class="p"/><circle cx="42" cy="271" r="11" class="n"/><text x="42" y="276" class="w" font-size="12" text-anchor="middle">5</text><text x="64" y="276" class="t">Say that it is done</text>
+    <rect x="410" y="50" width="370" height="42" rx="6" class="p"/><text x="426" y="76" class="t">The request arrives with the code it is about</text>
+    <rect x="410" y="100" width="370" height="42" rx="6" class="g"/><circle cx="432" cy="121" r="11" class="k"/><text x="432" y="126" class="w" font-size="12" text-anchor="middle">1</text><text x="454" y="126" class="t">Edit, with the closing sentence</text>
+    <rect x="410" y="150" width="370" height="92" rx="6" class="p"/><text x="426" y="176" class="t">FastExec formats, builds and runs the tests</text>
+    <text x="426" y="200" class="m" font-size="13">All passed: the sentence is the answer.</text>
+    <text x="426" y="222" class="m" font-size="13">Something failed: the model gets the failure, and goes on.</text>
+  </g>
+  <text x="20" y="316" class="m" font-size="12">An example. In the benchmark, a single request went from 3.8 turns to 1.6 on average.</text>
+</svg>
