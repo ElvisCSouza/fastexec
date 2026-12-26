@@ -43,13 +43,17 @@ shell. FastExec removes the turn, or makes it smaller.
 
 ```mermaid
 flowchart LR
-    A["Your AI app<br/>and its model"] <-->|MCP| F
+    A["Your AI app and its model"]
     subgraph PC["Your computer"]
-        F["<b>FastExec</b><br/>one resident program"]
-        F <--> I["Code graph and<br/>language servers"]
-        F <--> C["Files, commands,<br/>builds and tests"]
+        F["FastExec, always ready"]
+        I["Code graph and language servers"]
+        C["Files, commands, builds and tests"]
     end
-    F <-.->|optional| R["Your other machines"]
+    R["Your other machines, optional"]
+    A -->|MCP| F
+    F --> I
+    F --> C
+    F -.-> R
 ```
 
 One self-contained program, written in Go, speaks [MCP](https://modelcontextprotocol.io), the standard that AI apps use to call
