@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.11.12 - 2026-12-26
+
+- **Work across several repositories costs 28% less than with the native tools** (Claude Opus 5.6 in Claude Code; about 15% before this
+  version). When the open folder holds a few small repositories side by side, the request now arrives with the list of all their
+  files and their short README files. Measured on three new tasks over four repositories, front end and back end:
+  [`benchmark/`](benchmark/README.md#work-across-several-repositories).
+- **Dependent steps in one message (Claude Code and Claude Desktop).** The model is told that the calls of one message run in order, so an edit, the command
+  that needs it and the next edit go together.
+- **A search by file type accepts braces.** `**/*.{ts,tsx}` in `read_file` used to find nothing. A regex that is only about the
+  extension, such as `\.(json|yml)$`, now lists the files.
+- **A script written inside the command is checked.** When a `node -e`, a `python -c` or a heredoc changes files, the reply says which
+  ones, and their errors and tests, as in any other edit (Windows).
+- **A text that appears twice is replaced when only one of the places is the whole line.** `import a.Box` is no longer confused with
+  `import a.BoxScope`.
+- **Fixed: a Windows path inside a quoted script stays as it was** when the line runs in bash. It was rewritten to `/c/...`, and the
+  program did not find the file.
+
+In eight small and medium tasks of the benchmark the cost stayed the same, within the usual variation. The other published numbers are
+still those of v0.11.9.
+
 ## v0.11.11 - 2026-12-26
 
 - **Fixed: PowerShell language servers stayed in memory.** One could be left behind each time the FastExec service restarted or

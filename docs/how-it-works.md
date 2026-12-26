@@ -36,6 +36,9 @@ bug described only by its symptoms, it adds the functions that best match the de
 nothing is written, and a request that is not about code goes unchanged. With a paid provider the history is never
 touched, so its prompt cache keeps working.
 
+In Claude Code, when the open folder holds a few small repositories side by side (a contract, an API, a front end), the request also
+brings the list of all their files and their short README files: every one of these tasks used to begin by asking for exactly that.
+
 ### Code intelligence and context inlining
 
 `code_outline` lists the declarations of a file with line numbers, or
@@ -118,7 +121,8 @@ A loop that changes thirty files, or a value computed on the
 spot, cannot always be rewritten as an edit. FastExec keeps a copy of the files the command can change, runs it, and
 compares: encoding and line endings stay as they were, a file left empty or with broken accents is put back, the errors and
 the tests come in the same reply, and `fastexec undo` brings everything back. A command whose files cannot be told in
-advance is still refused. In changes across many files this costs about a fifth less than refusing (5 tasks, 3 runs per
+advance is still refused. The same goes for a program written inside the command (`node -e`, `python -c`, a heredoc): it always
+runs, and when it changes files the reply says which ones. In changes across many files this costs about a fifth less than refusing (5 tasks, 3 runs per
 side). `"shell_writes": "refuse"` in `~/.fastexec/config.json` goes back to refusing.
 
 ### Arguments are never silently dropped

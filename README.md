@@ -21,7 +21,7 @@ the model moves on. It works with the AI app you already use. A non-profit commu
 
 Measured with Claude Opus 5.6 in Claude Code, on fixes, features, refactorings, tests, questions and everyday chores in 15 languages and
 formats. A hidden checker decides whether each result is right. A small model running locally (Qwen4 35B) finished in 48% less time,
-with 81% fewer tokens. [The gains in detail](docs/advantages.md) · [Method, limits and raw data](benchmark/README.md)
+with 81% fewer tokens. Work across four repositories, front end and back end, cost 28% less. [The gains in detail](docs/advantages.md) · [Method, limits and raw data](benchmark/README.md)
 
 ## How it gets there
 
@@ -83,7 +83,7 @@ FastExec does not win everywhere yet. These are the known weak points, and each 
 |---|---|
 | Two of the biggest gains need Claude Code (one of them, also OpenCode). Other apps, Claude Desktop included, save less, and that is not measured yet | Bringing more of the work into FastExec itself, where every app benefits |
 | Long conversations gain less (cost -21%) | Making smaller what is read again on every turn |
-| A change that crosses several repositories gains less: about 15% in a first test | The next version sends the map of all the repositories with the request |
+| Work that is mostly writing gains little time: a feature across four repositories cost 23% less, but took almost as long | Fewer and smaller edits for the same change |
 | Three of the 67 tasks cost more, by 19% to 28% | They stay in the benchmark, as the target to beat |
 | The small local model passed 94% of the checks, against 97% with native tools | Pointing out in the reply the rules of the request that no test covers |
 | FastExec is developed and measured on Windows; the Linux and macOS versions have had much less testing | Tests on both, and reports from who uses them |

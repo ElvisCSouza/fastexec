@@ -47,6 +47,24 @@ library (+20%) and questions about a database (+19%).
 written last and run once, before any change to FastExec was made because of them: US$ 0.62 native, US$ 0.45 with FastExec, **-28%**, every check passed on
 both sides. That is the better guide to code FastExec has never seen.
 
+### Work across several repositories
+
+Measured apart, with v0.11.12, and not part of the totals above. A small room booking system written for the benchmark lives in four
+repositories side by side: the contract (JSON and a code generator), the API (Go), the notices (C#) and the front end (React and
+TypeScript).
+
+| Task | Tokens processed | Native, US$ | FastExec, US$ | Cost | Time | Turns | Checks passed, both sides | Runs, native / FastExec |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Three defects described by what the screen shows | -71% | 0.57 | 0.35 | -39% | -41% | 6 → 2 | 100% | 1 / 1 |
+| A waiting list, from the contract to the screen | -67% | 0.94 | 0.72 | -23% | -3% | 6 → 2 | 100% | 2 / 2 |
+| Conversation: a question, two new fields and a rename | -45% | 0.96 | 0.71 | -26% | -10% | 12.3 → 8 | 100% | 3 / 2 |
+| **All** | **-56%** | **2.48** | **1.79** | **-28%** | **-11%** | 8.1 → 4 | 100% | |
+
+Before this version the same tasks cost about 15% less than native. Every native run of the conversation began with an empty prompt cache
+and every FastExec run did not, so about US$ 0.16, the price of that start, was taken off the native side; without that, the difference
+would look larger. In the raw results those runs carry `cold_start`. FastExec was improved by watching these very tasks, and there are
+few runs: expect less on other projects.
+
 ### Qwen4 35B A3B, local, in OpenCode
 
 | Language | Tasks | Tokens processed | Cost | Turns per task | Checks passed, native | Checks passed, FastExec |

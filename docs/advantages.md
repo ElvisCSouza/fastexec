@@ -71,6 +71,9 @@ total at -29%.
 | Other everyday work | 4.74 | 3.35 | **-29%** |
 | **Everything** | **36.91** | **26.53** | **-28%** |
 
+Work that crosses four repositories, front end and back end, measured apart with v0.11.12: from US$ 2.48 to US$ 1.79, **-28%**
+([three tasks](../benchmark/README.md#work-across-several-repositories)).
+
 Cost falls less than tokens, and it is the more honest number. Providers charge very little for text the model has already seen (the
 prompt cache) and a lot for new text and for what the model writes. FastExec removes many cheap tokens and some expensive ones.
 
@@ -105,7 +108,7 @@ what happens to a mistake.
 | A command written for another shell | On Windows, each line goes to PowerShell, cmd or bash by its syntax |
 | Quotes, accents, line endings | Files keep their encoding and line endings; programs can run without a shell, so nothing needs escaping |
 | A script that damages the files it edits | The files are compared before and after; an emptied or garbled file is put back, and `fastexec undo` reverts the rest |
-| A text to replace that appears twice, or not at all | Nothing is written, and the reply says where the matches are |
+| A text to replace that appears twice, or not at all | If only one place is the whole line, that one is changed. Otherwise nothing is written, and the reply says where the matches are |
 | A failure hidden in the middle of a long log | The failed tests and errors come first, from anywhere in the log |
 | A table or column that does not exist | The reply brings the names that do |
 

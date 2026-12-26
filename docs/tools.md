@@ -12,7 +12,7 @@ provider's prompt cache stays valid.
 |---|---|
 | `code_graph` | Callers, definitions, refactor impact and search from an incremental code graph: exact through the language server where there is one (Go, TypeScript, C# and others), by name otherwise. Functions, types, methods, variables and constants |
 | `code_outline` | Declarations of a file, or where a symbol is declared across a folder |
-| `read_file` | Whole file or a slice: `symbol` (syntax tree), `ranges` (`'10-40,90-120'`, `'-50'` = last 50 lines), `between` (from one text to another), `pattern` (regex), `query` (BM25). A slice that starts or ends inside a comment grows to the whole comment and the code it explains. Folders (list, find by name, search), images and PDFs too, on this computer or on a remote Linux host |
+| `read_file` | Whole file or a slice: `symbol` (syntax tree), `ranges` (`'10-40,90-120'`, `'-50'` = last 50 lines), `between` (from one text to another), `pattern` (regex), `query` (BM25). A slice that starts or ends inside a comment grows to the whole comment and the code it explains. Folders (list, find by name, `**/*.{ts,tsx}` included, search), images and PDFs too, on this computer or on a remote Linux host |
 | `edit_file` | Exact replacement, several changes at once (`edits`, all or nothing), a whole block by its first and last line (`from`/`to`), or a whole function by name (`symbol`). Keeps line endings and encoding. Every edit is checked (see below) |
 | `write_file` | Create a file; an existing one can be updated by sending only the changed parts |
 | `exec` | Run builds, git writes, programs and remote commands (`command` or shell-free `argv`) |
