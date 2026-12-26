@@ -112,6 +112,9 @@ fastexec doctor
 It reports each remote host: reachable or not, and whether the token was accepted. Then ask your assistant to run
 something on it ("run `uname -a` on server"). Restart your AI client after editing the config.
 
+On a remote Linux host, `read_file` also takes a folder: it lists it, finds files by name and searches the text (`pattern`,
+or `query` for keywords), and a path that does not exist is answered with the nearest folder that does.
+
 | Message | Meaning |
 |---|---|
 | `... refused the token (wrong token)` | The token in the config differs from the daemon's. |

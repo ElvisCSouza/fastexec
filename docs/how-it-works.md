@@ -28,16 +28,29 @@ evidence is still there when a test fails and the agent has to investigate. You 
 
 **Time boxing & anti-polling.** `exec` returns after 45 seconds with whatever the command has printed so far, instead of being killed
 by the client's own 60-second cutoff. Work that takes longer belongs to `job`, which keeps running in the background and
-can be waited on (`wait_ms`), tailed and stopped. Starting a job already waits for it (up to 35 seconds) when the
-command is one that ends, so a build or a test usually comes back with its result in the same call; servers and watch
-modes return at once — with automatic anti-polling wait when `status`/`tail` is called repeatedly on a running job.
+can be waited on, tailed and stopped. Starting a job already waits for it when the command is one that ends (35 seconds, or
+more than two minutes in clients that allow it), so a build or a test usually comes back with its result in the same call;
+servers and watch modes return at once — with automatic anti-polling wait when `status`/`tail` is called repeatedly on a
+running job. FastExec learns how long each client waits, and a reply the user stopped is not taken for a limit.
 
 **Auto-remediation and guards.** FastExec recognizes the usual bad habits and answers them directly:
 
 - `cat`, `type`, and scripts that only read files are answered with `read_file`; `ls`/`dir` with a compact native listing;
 - a redundant `cd <default folder> &&` is stripped; a fixed `sleep` is refused with a better plan (poll the port, the
   file or the job); a very broad search is capped and the model is told how to narrow it;
-- a PowerShell line with escaped quotes goes straight to PowerShell instead of through cmd.exe, which would mangle it.
+- `rg`, where it is not installed, runs through `grep`, inside PowerShell too.
+
+**The right shell, without asking (Windows).** Models write a command and rarely say which shell it is for. FastExec reads
+the syntax and sends each line to PowerShell, cmd or bash. A command of several lines runs all of them (cmd alone runs only
+the first, in silence), `set X=1` followed by `%X%` gives the new value, and `pwsh -Command "..."` goes straight to
+PowerShell, with its quotes intact.
+
+**An edit made through the shell is checked like any other.** A loop that changes thirty files, or a value computed on the
+spot, cannot always be rewritten as an edit. FastExec keeps a copy of the files the command can change, runs it, and
+compares: encoding and line endings stay as they were, a file left empty or with broken accents is put back, the errors and
+the tests come in the same reply, and `fastexec undo` brings everything back. A command whose files cannot be told in
+advance is still refused. In changes across many files this costs about a fifth less than refusing (5 tasks, 3 runs per
+side). `"shell_writes": "refuse"` in `~/.fastexec/config.json` goes back to refusing.
 
 **Arguments are never silently dropped.** Before a tool runs, its arguments are checked against what the tool accepts:
 common alternate spellings (`file_path`, `cmd`, `StartLine`...) are rewritten and reported, and anything unknown is
@@ -75,6 +88,11 @@ touched, so its prompt cache keeps working.
 with the result, so the model does not spend turns asking. Failing tests come one per line, with the test, the place,
 the expected value and the one that came. For Go it also measures which of the changed lines a test ran, and says which
 ones no test reaches.
+
+**The edit that finishes the request ends the turn (Claude Code).** The model can send its closing sentence with the last
+edit. If the build, the tests that reach the change and the project's own tests all pass, that sentence is the answer and
+the turn ends there; if anything fails, the model gets the failure and goes on. It saves the turn that existed only to say
+"done". It needs the hook that `fastexec setup --deny-native` registers; `"final_edit": false` turns it off.
 
 **Mistakes that compile.** Some errors pass the build and the old tests, and FastExec reads them in the text of the
 edit: a new `case` label one letter away from the name in the request, a label with a capital letter in a `switch` over

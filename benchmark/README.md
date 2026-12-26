@@ -1,6 +1,6 @@
 # FastExec benchmark
 
-Whole programming tasks in Go, C#, Dart and Python, measured in December 2026. The earlier measurement (68 short and synthetic
+Whole programming tasks, most of them in Go, C#, Dart and Python, measured in December 2026. The earlier measurement (68 short and synthetic
 tasks, one model) is in [november-2026.md](november-2026.md).
 
 The same model gets the same request in the same project: with the tools its app brings and with FastExec. A hidden checker
@@ -14,13 +14,22 @@ Each line adds up the averages of its tasks. Every task, with its number of runs
 
 | Work | Tasks | Tokens processed | Native, US$ | FastExec, US$ | Cost | Turns per task | Checks passed, native | Checks passed, FastExec |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Go | 8 | -38% | 1.57 | 1.13 | -28% | 3.4 → 2.2 | 100% | 100% |
-| C# | 8 | -51% | 2.23 | 1.28 | -42% | 4 → 2.2 | 100% | 100% |
-| Dart | 8 | -42% | 1.90 | 1.17 | -38% | 4.2 → 2.7 | 100% | 100% |
-| Python | 8 | -22% | 1.64 | 1.17 | -29% | 3.5 → 2.9 | 100% | 100% |
-| **All single requests** | 32 | **-39%** | 7.34 | 4.75 | **-35%** | 3.8 → 2.5 | 100% | 100% |
-| **Large refactorings** (Go) | 3 | **-59%** | 3.37 | 2.45 | **-27%** | 10 → 4.8 | 100% | 100% |
-| **Conversations** (Go, Dart) | 3 | **-9%** | 16.40 | 15.36 | **-6%** | 57 → 51 | 100% | 100% |
+| Go | 8 | -54% | 1.57 | 0.95 | -40% | 3.4 → 1.6 | 100% | 100% |
+| C# | 8 | -66% | 2.23 | 1.05 | -53% | 4 → 1.6 | 100% | 100% |
+| Dart | 8 | -67% | 1.90 | 0.99 | -48% | 4.3 → 1.6 | 100% | 100% |
+| Python | 8 | -57% | 1.64 | 0.89 | -46% | 3.5 → 1.6 | 100% | 100% |
+| **All single requests** | 32 | **-62%** | 7.34 | 3.88 | **-47%** | 3.8 → 1.6 | 100% | 100% |
+| **Large changes** (Go, C#) | 5 | **-48%** | 8.43 | 6.36 | **-25%** | 10.2 → 5.8 | 98% | 100% |
+| **Conversations** (Go, Dart) | 3 | **-34%** | 16.40 | 12.93 | **-21%** | 57 → 40.7 | 100% | 100% |
+| **Other everyday work** | 27 | **-40%** | 4.74 | 3.35 | **-29%** | 3.8 → 2.5 | 98% | 100% |
+| **Everything** | 67 | **-39%** | 36.91 | 26.53 | **-28%** | 6.7 → 4 | 99% | 100% |
+
+Three tasks cost more with FastExec: the same change in many configuration files (+28%), questions about the code of a small
+library (+20%) and questions about a database (+19%).
+
+**New tasks, first contact.** Four of the 67 (a cart in JavaScript, an HTTP route, concurrency in Go, deadlines in Python) were
+written last and run once, before any change to FastExec was made because of them: US$ 0.62 native, US$ 0.45 with FastExec, **-28%**, every check passed on
+both sides. That is the better guide to code FastExec has never seen.
 
 ### Qwen4 35B A3B, local, in OpenCode
 
@@ -40,12 +49,13 @@ Each line adds up the averages of its tasks. Every task, with its number of runs
 | App | OpenCode 2.6.7 | Claude Code 2.1.340 |
 | Native side | the shell, read, search, edit and write tools of the app | the same |
 | FastExec side | FastExec as `fastexec setup` leaves it, native equivalents hidden | FastExec with `fastexec setup --hide-native` |
-| FastExec build | a development build before v0.11.8 | development builds of v0.11.8 |
-| Runs | 1 per side, a few native ones up to 4 | 1 to 3 per side |
+| FastExec build | a development build before v0.11.8 | development builds of v0.11.9 |
+| Runs | 1 per side, a few native ones up to 4 | FastExec 1, some 2; native 1 to 3 |
 
 ## Tasks
 
-32 single requests, eight in each language, plus three large refactorings and three conversations, only with the cloud model. Half
+32 single requests, eight in each language; and, only with the cloud model, five large changes, three conversations and 27 other
+everyday tasks: C, Zig, Rust, Java, TypeScript, JavaScript, PowerShell, HTML, SVG, configuration, data and documentation. Half
 of the 32 were written for this benchmark over open-source projects. The other half come from
 public sources: exercises from [Exercism](https://exercism.org), one task of
 [SWE-bench Verified](https://www.swebench.com), and real fixes and features of open-source projects, taken from their
@@ -58,15 +68,18 @@ history and rewritten as requests.
 | From scratch | a small program from its description | the hidden tests of the exercise |
 | Write tests | unit tests for existing functions | the tests must pass on the right code and fail on each broken version of it |
 | Exploration | who calls what, where it is declared, what inherits from it | a JSON answer compared field by field |
-| Large refactoring | a change that crosses a project of more than a thousand files | hidden tests, plus the project's own suite |
+| Large change | a refactoring that crosses a project of more than a thousand files, or a feature in many files | hidden tests, plus the project's own suite |
+| Other everyday work | a log, a script, a database, a merge conflict, the same change in many files, a page, a drawing | a checker for each one |
 | Conversation | 7, 14 or 20 requests in a row: questions, features and fixes over the same project | hidden tests for the requests, plus the project's own suite |
 
 Projects: [cobra](https://github.com/spf13/cobra), [gh](https://github.com/cli/cli) and
-[expr](https://github.com/expr-lang/expr) (Go); [Stateless](https://github.com/dotnet-state-machine/stateless),
+[expr](https://github.com/expr-lang/expr) and [Task](https://github.com/go-task/task) (Go); [cJSON](https://github.com/DaveGamble/cJSON)
+(C); [zig-clap](https://github.com/Hejsil/zig-clap) (Zig); [Feather](https://github.com/feathericons/feather) (SVG); [Stateless](https://github.com/dotnet-state-machine/stateless),
 [Scriban](https://github.com/scriban/scriban) and [FluentValidation](https://github.com/FluentValidation/FluentValidation)
 (C#); [args](https://pub.dev/packages/args), [xml](https://github.com/renggli/dart-xml) and
 [petitparser](https://github.com/petitparser/dart-petitparser) (Dart); [click](https://github.com/pallets/click),
-[SymPy](https://github.com/sympy/sympy) and [sqlglot](https://github.com/tobymao/sqlglot) (Python).
+[SymPy](https://github.com/sympy/sympy) and [sqlglot](https://github.com/tobymao/sqlglot) (Python). The others are small sample
+projects written for the benchmark.
 
 ## What is counted
 
@@ -88,8 +101,11 @@ Projects: [cobra](https://github.com/spf13/cobra), [gh](https://github.com/cli/c
 - A run that goes looking for the answer outside its folder (the original project, the checker, the network) is left out, on both
   sides.
 - Every run has a time limit, 7 to 20 minutes depending on the task. Two native runs hit it, and count with what they had done.
-- In the cloud, a run of a single request or refactoring whose first request found nothing in the prompt cache (the first one after a change of version) is left
-  out on both sides: it pays for the fixed text of the app, not for the task.
+- In the cloud, a run (conversations aside) whose first request found nothing in the prompt cache (the first one after a change of
+  version) is left out on both sides: it pays for the fixed text of the app, not for the task. Three tasks were left without one
+  of the sides because of this, and six more have no native run; none of them is in the tables.
+- The FastExec side is every run of the last complete pass and of the two sets of new tasks after it. The native runs of the
+  first 38 tasks are the ones already published with v0.11.8, with the same version of the app.
 - FastExec was improved with these tasks in view, as any project is with its own tests. The changes are general (none
   mentions a task or a project), but expect a little less on code it has never seen.
 
@@ -109,11 +125,11 @@ Projects: [cobra](https://github.com/spf13/cobra), [gh](https://github.com/cli/c
   real weakness on that task.
 - **The model matters.** A frontier model already works in few turns with native tools, so there is less to save. A smaller
   one wanders more, and FastExec saves it more turns.
-- **The context matters most.** Nearly all of the gain with the cloud model comes from the code FastExec sends together with
-  the request. Apps without that part (those with no plugin or hook) should expect a much smaller saving, or none, with a
-  frontier model.
-- **Long conversations gain little.** Most of their cost is the conversation read again on every turn plus what the model
-  writes. Two or three points of difference are within the noise of so few runs.
+- **The hooks matter most.** Nearly all of the gain with the cloud model comes from the code FastExec sends together with the
+  request and from the edit that ends the turn when everything passes. Apps without those parts should expect a much smaller
+  saving, or none, with a frontier model.
+- **Few runs.** Most tasks ran once with FastExec. The same pass repeated differs by about 5% in the total, and much more in a
+  single task: read the groups, not the lines.
 
 ## Files
 

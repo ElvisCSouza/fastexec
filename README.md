@@ -69,13 +69,15 @@ calls behind every number, before and after. It reads only the local statistics.
 
 The same model does the same programming task with the native tools of its app and with FastExec, and a hidden checker
 decides whether the result is right. The tasks are fixes, new features, programs from scratch, tests, refactorings and
-questions about the code, in Go, C#, Dart and Python, over open-source projects such as gh, SymPy, FluentValidation and xml.
+questions about the code, over open-source projects such as gh, SymPy, FluentValidation, cJSON and xml, plus the odd jobs of a
+normal day: a log to read, a script to fix, a database to query, the same change in many files.
 
 | Model and app | Work | Tokens processed | Cost | Turns per task | Checks passed, native | Checks passed, FastExec |
 |---|---|---:|---:|---:|---:|---:|
-| Claude Opus 5.6 in Claude Code | 32 single requests | **-39%** | **-35%** | 3.8 → 2.5 | 100% | 100% |
-| Claude Opus 5.6 in Claude Code | 3 large refactorings | **-59%** | **-27%** | 10 → 4.8 | 100% | 100% |
-| Claude Opus 5.6 in Claude Code | 3 conversations of 7 to 20 requests | **-9%** | **-6%** | 57 → 51 | 100% | 100% |
+| Claude Opus 5.6 in Claude Code | 32 single requests | **-62%** | **-47%** | 3.8 → 1.6 | 100% | 100% |
+| Claude Opus 5.6 in Claude Code | 5 large changes | **-48%** | **-25%** | 10.2 → 5.8 | 98% | 100% |
+| Claude Opus 5.6 in Claude Code | 3 conversations of 7 to 20 requests | **-34%** | **-21%** | 57 → 40.7 | 100% | 100% |
+| Claude Opus 5.6 in Claude Code | 27 other everyday tasks, 15 languages and formats | **-40%** | **-29%** | 3.8 → 2.5 | 98% | 100% |
 | Qwen4 35B, local, in OpenCode | 32 single requests | **-81%** | **-46%** | 23.6 → 8.4 | 97% | 94% |
 
 *Tokens* is everything the model processed in the whole task, on every turn. *Cost* weighs them by the price of each kind
@@ -83,13 +85,18 @@ questions about the code, in Go, C#, Dart and Python, over open-source projects 
 
 What to expect:
 
-- **Long conversations gain little.** Much of their cost is the conversation read again on every turn and what the model
+- **On code it has never seen, expect less.** FastExec was improved with these tasks in view. Four new tasks, run once
+  before any change was made because of them, cost 28% less.
+- **Long conversations gain less.** Much of their cost is the conversation read again on every turn and what the model
   writes, and FastExec only makes part of it smaller. Starting a new conversation when the subject changes helps too.
+- **Some tasks cost more.** Three of the 67 did, by 19% to 28%: two short questions and one change in many files. When the
+  model already needs only two or three turns, there is little to remove.
 - **A smaller model gains more.** It takes more turns to find its way, and those are the turns that disappear.
 - **Fewer turns can also mean fewer second looks.** With FastExec the local model got wrong two hard fixes, and part of
   a larger change, that it got right with the native tools; it got right four others that it had missed. Review what matters.
-- **Most of the gain with a frontier model comes from the code sent together with the request**, which works in OpenCode and
-  Claude Code. In the other apps, expect smaller outputs rather than a much smaller bill.
+- **Most of the gain with a frontier model comes from two things that need the app's help**: the code sent together with the
+  request (OpenCode and Claude Code) and the edit that ends the turn when everything passes (Claude Code). In the other apps,
+  expect smaller outputs rather than a much smaller bill.
 
 Tasks, method, limits and raw results: [`benchmark/`](benchmark/).
 
@@ -109,8 +116,9 @@ short command comes back the same, and FastExec's own checks add a line or two. 
 | `exec`, `job` | Commands and background work that never hang; `job` returns the result itself when it ends quickly |
 | `tool_manage` | Modules: files, session notes, SQL, **HTTP with a session**, **dev environment (`stack`)**, remote hosts, Docker |
 
-Shell habits that waste tokens (reading or writing files through the shell, calling APIs with `curl`, rebuilding to
-check an edit that already passed) are refused with the call that does the job. Everything in
+Shell habits that waste tokens are answered with what the model meant: a file read through the shell comes from `read_file`,
+a file edited through the shell is checked like any edit, a rebuild of what already passed does not run. On Windows each line
+goes to the shell that understands it (PowerShell, cmd or bash) without the model saying which. Everything in
 [docs/tools.md](docs/tools.md). Optional pieces: [language servers](docs/language-servers.md),
 [remote machines](docs/remote.md), [your own output filters](docs/output-filters.md).
 

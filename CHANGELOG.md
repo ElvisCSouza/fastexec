@@ -1,5 +1,39 @@
 # Changelog
 
+## v0.11.9 - 2026-12-25
+
+- **Cheaper work with Claude Opus 5.6 in Claude Code, measured again and on more kinds of task.** Single requests cost 47% less
+  than with the native tools (35% in v0.11.8), long conversations 21% less (6%), large changes 25% less, and 27 other everyday
+  tasks in 15 languages and formats 29% less. Every check passed with FastExec. See [`benchmark/`](benchmark/README.md),
+  the three tasks that cost more included.
+- **The edit that finishes the request ends the turn (Claude Code).** The closing sentence goes with the last edit and is
+  delivered when the build, the affected tests and the project's own tests pass. Run `fastexec setup --deny-native` once to
+  register the hook; `"final_edit": false` turns it off.
+- **An edit made through the shell runs and is checked, instead of refused.** FastExec compares the files before and after,
+  keeps encoding and line endings, puts back a file left empty or with broken accents, and brings errors and tests in the same
+  reply. `"shell_writes": "refuse"` goes back to refusing.
+- **The right shell on Windows.** Each line goes to PowerShell, cmd or bash by its syntax. All the lines of a multi-line command
+  run, `set X=1` and `%X%` work in the same command, `pwsh -Command "..."` keeps its quotes, and `rg` works inside PowerShell.
+- **Folders on a remote Linux host.** `read_file` lists them, finds files by name and searches their text.
+- **`finish` handles a remote with newer commits:** the local commit goes on top, the checks run again, and the push is repeated.
+  A conflict changes nothing and is reported.
+- **The project's own tests run before a turn ends** in Go, Python, JavaScript, Dart, C# and Rust, also when only a data file
+  changed. JavaScript no longer says "passed" from the syntax alone.
+- **Java without Maven or Gradle** is compiled after the edit, and the test programs that name the class run.
+- **Jobs:** one long wait instead of many short ones where the client allows it; `wait` without an id; a job survives an
+  update of FastExec.
+- **`file_ops` takes lists** (`path=[...]`, `ops=[...]`) and the parameter names models use.
+- **Fewer tokens in reads:** a line number every ten lines, and in a search with context only on the matching line; a search
+  with up to three hits brings the functions.
+- **Images up to 80 MB** are reduced and shown, instead of refused above 10 MB.
+- **`"allow_git_read"`** in the `finish` settings lets `status`, `diff` and `show` run in a locked repository.
+- **Fixed:** a reply stopped by the user was taken for a time limit of the client, and long waits were cut short for a day.
+- **Fixed:** a `.js` file was checked as TypeScript, with errors that did not exist.
+- **Fixed (Go):** the import added by itself could have the wrong path in modules with `/v2` or later.
+- **Fixed:** a deleted test file made every later edit fail its check.
+- **Fixed:** an edit whose target differed from the file only in spacing was refused in some cases.
+- **Fixed:** the savings window used an old price for text read from the cache.
+
 ## v0.11.8 - 2026-12-24
 
 - **New benchmark: whole tasks over open-source projects, longer work included.** With Claude Opus 5.6 in Claude Code, single

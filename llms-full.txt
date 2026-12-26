@@ -1,6 +1,6 @@
-# FastExec — Complete Technical Reference for LLMs (v0.11.8)
+# FastExec — Complete Technical Reference for LLMs (v0.11.9)
 
-> Single static Go binary MCP server + CLI that replaces fragmented shell, LSP, and code-graph MCP servers. Works with any MCP client and any model behind it (Claude, GPT, Gemini, DeepSeek, Qwen, local models); auto-registered in Claude Desktop, Claude Code, Codex, OpenCode, Cursor, VS Code / Copilot, Windsurf, Antigravity and Grok CLI. Controlled benchmark on open-source projects: with Claude Opus 5.6 in Claude Code, single requests cost 35% less, large refactorings 27% less and long conversations 6% less, with every check passed on both sides.
+> Single static Go binary MCP server + CLI that replaces fragmented shell, LSP, and code-graph MCP servers. Works with any MCP client and any model behind it (Claude, GPT, Gemini, DeepSeek, Qwen, local models); auto-registered in Claude Desktop, Claude Code, Codex, OpenCode, Cursor, VS Code / Copilot, Windsurf, Antigravity and Grok CLI. Controlled benchmark on open-source projects: with Claude Opus 5.6 in Claude Code, single requests cost 47% less, large changes 25% less, long conversations 21% less and other everyday tasks 29% less, with every check passed with FastExec.
 
 ## 1. Architecture
 
@@ -30,16 +30,17 @@
    - File slices, AST symbol extraction, BM25 section search, regex filter, and diff-on-reread when localized edits occur.
    - Automatic Context Inlining (`inline_deps`): appends up to 8 referenced sibling declarations (cap 2 KB) on `symbol=`, `ranges=`, and short slices (<= 200 lines) without mutating file text.
    - Passing a local directory + `pattern` runs a pure-Go search skipping `.git`/`node_modules`/vendor/binaries (grouped per file, no shell spawn); symbol-like queries auto-route to `code_graph`.
-   - Reading `.png`/`.jpg`/`.jpeg`/`.webp`/`.gif` (<= 10 MB) returns official MCP `{type: "image", data, mimeType}` blocks.
+   - A folder on a remote Linux host works too: listing, names (`glob`), `pattern` and `query`.
+   - Reading `.png`/`.jpg`/`.jpeg`/`.webp`/`.gif` (large ones are reduced first) returns official MCP `{type: "image", data, mimeType}` blocks.
    - Reading `.pdf` (<= 10 MB, local) extracts plain text (uncompressed and FlateDecode streams) with line slicing and `pattern` search.
 4. `edit_file(path, target+replacement | edits:[...] | symbol+position, occurrence?, replace_all?, verify?, host?)`: exact replacement, atomic multi-hunk batch (accepts `old_text`/`new_text`/`old_string`/`new_string` aliases), or AST symbol edit; preserves LF/CRLF and encoding (UTF-8, Windows-1252, UTF-16). Optional `verify="affected"|"test"|"build"` runs the edited package's test/build in the same turn (Go, TS, Python, Zig, C#) and returns `[verify] PASS (...) | ready to stop.` or compacted errors.
 5. `write_file(path, content, overwrite?, atomic?, host?)`: creates files safely (refuses overwriting non-empty files unless `overwrite: true`); automatically strips accidentally copied FastExec control headers/footers (`[FastExec RepoMap]`, `[FastExec Reminder ...]`, `--- inline_deps ---`) before writing.
-6. `exec(command | argv, cwd?, host?, input?, timeout_ms?)`: builds, tests, git writes, remote ops; 45 s default sync cap with full process-tree cleanup (Windows Job Objects / systemd scopes). Compacts build/test output (`go`, `dotnet`, `npm`/`jest`/`vitest`, `tsc`, `cargo`, `pytest`, `flutter`/`dart`, `gradle`/`mvn`), decodes PowerShell `#< CLIXML` stderr, strips repeated `journalctl` prefixes, groups large recursive listings and `git status --short` by directory, and reconciles measured savings against the exact final payload sent to the model. Auto-remediates `cat`->`read_file`, `ls`->`file_ops`, symbol `grep`/`rg`/`git grep`->`code_graph` (`--raw` escape), Unix lines on Windows->bash/pwsh, nudges standalone `grep`/`cat`/`find`/`ping`/`sleep`, and deduplicates repeated identical outputs.
-7. `job(action="start"|"wait"|"status"|"list"|"tail"|"stop", wait_ms?, ...)`: persistent background jobs for >30 s commands or dev servers (`start` supports `await=true`; `wait`/`status`/`tail` accept `wait_ms` up to 45 s, and repeated `status`/`tail` polling automatically blocks up to 15 s).
+6. `exec(command | argv, cwd?, host?, input?, timeout_ms?)`: builds, tests, git writes, remote ops; 45 s default sync cap with full process-tree cleanup (Windows Job Objects / systemd scopes). Compacts build/test output (`go`, `dotnet`, `npm`/`jest`/`vitest`, `tsc`, `cargo`, `pytest`, `flutter`/`dart`, `gradle`/`mvn`), decodes PowerShell `#< CLIXML` stderr, strips repeated `journalctl` prefixes, groups large recursive listings and `git status --short` by directory, and reconciles measured savings against the exact final payload sent to the model. Auto-remediates `cat`->`read_file`, `ls`->`file_ops`, symbol `grep`/`rg`/`git grep`->`code_graph` (`--raw` escape), each line on Windows->PowerShell, cmd or bash by its syntax (all lines of a multi-line command run), nudges standalone `grep`/`cat`/`find`/`ping`/`sleep`, and deduplicates repeated identical outputs.
+7. `job(action="start"|"wait"|"status"|"list"|"tail"|"stop", wait_ms?, ...)`: persistent background jobs for >30 s commands or dev servers (`start` supports `await=true`; `wait` lasts until the job ends or the client's limit; without `job_id` it takes the job just started or the only one running; repeated `status`/`tail` polling automatically blocks up to 15 s).
 8. `tool_manage(action="search"|"list"|"enable"|"disable"|"call", ...)`: access on-demand modules (`files`, `handoff`, `sql`, `http`, `stack`, `hosts`, `docker`).
 
 ### On-Demand Modules (7)
-- `files` (`file_ops`): `list`, `copy`, `move`, `delete`, `mkdir` without a shell.
+- `files` (`file_ops`): `list`, `copy`, `move`, `delete`, `mkdir` without a shell; `path` accepts a list, `ops` several operations.
 - `handoff`: deterministic session handoff notes (`save`, `latest`, `search`, `list`), no LLM, secrets redacted.
 - `sql`: local/remote SQLite and local DuckDB analytic sessions returning lossless TOON.
 - `http`: one call per request with a session per base URL (cookies and token kept).
@@ -53,6 +54,8 @@ Every `write_file` and `edit_file` validates the **whole resulting file** and re
 - **Layer 1 (in-process / best-effort toolchain, milliseconds):** `.go`, `.cs` (Roslyn), `.json`, `.yml`/`.yaml`, `.xml`/`.svg`/`.csproj`/`.xaml`/`.plist`, `.toml`, `.css`, `.html`/`.htm` (inline `<style>`, JSON `<script>`, and JS `<script>` ignoring `{{...}}` templates), `.sql` (SQLite syntax only), `.js`/`.ts`/`.tsx`, `.py`, `.dart`, `.sh`/`.bash`, `.ps1`, `.zig`, `.c`/`.h`.
 - **Layer 2 (optional LSPs, installed only with user consent via `fastexec lsp install`):** `gopls`, `csharp-ls`, `typescript-language-server`, `pyright`, `rust-analyzer`, `dart language-server`, `zls` — pinned versions under `<data_dir>/lsp/`, never added to system `PATH`.
 - **Proof in the reply:** FastExec then builds and runs the tests that reach the edit and answers with the result, one line per failing test for `dotnet test`. For Go it also lists the changed lines no test ran.
+- **Edits made through the shell** (`Set-Content`, `sed -i`, a loop, a script just written): the command runs and the files it changed get the same checks; encoding and line endings are kept, a damaged file is restored, `fastexec undo` reverts. Refused only when the files cannot be told in advance (`"shell_writes": "refuse"` refuses always).
+- **The edit that finishes the request ends the turn (Claude Code):** `final` carries the closing sentence; it is delivered only if the build, the affected tests and the project's own tests pass.
 - **Mistakes that compile:** a `case` label that can never match, a name one letter away from the one in the request, a standard function that accepts more than the request allows.
 
 ## 5. Setup & Claude Code Integration

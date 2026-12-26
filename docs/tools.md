@@ -12,11 +12,11 @@ provider's prompt cache stays valid.
 |---|---|
 | `code_graph` | Callers, definitions, refactor impact and search from an incremental code graph: exact through the language server where there is one (Go, TypeScript, C# and others), by name otherwise. Functions, types, methods, variables and constants |
 | `code_outline` | Declarations of a file, or where a symbol is declared across a folder |
-| `read_file` | Whole file or a slice: `symbol` (syntax tree), `ranges` (`'10-40,90-120'`, `'-50'` = last 50 lines), `between` (from one text to another), `pattern` (regex), `query` (BM25). A slice that starts or ends inside a comment grows to the whole comment and the code it explains. Folders, images and PDFs too |
+| `read_file` | Whole file or a slice: `symbol` (syntax tree), `ranges` (`'10-40,90-120'`, `'-50'` = last 50 lines), `between` (from one text to another), `pattern` (regex), `query` (BM25). A slice that starts or ends inside a comment grows to the whole comment and the code it explains. Folders (list, find by name, search), images and PDFs too, on this computer or on a remote Linux host |
 | `edit_file` | Exact replacement, several changes at once (`edits`, all or nothing), a whole block by its first and last line (`from`/`to`), or a whole function by name (`symbol`). Keeps line endings and encoding. Every edit is checked (see below) |
 | `write_file` | Create a file; an existing one can be updated by sending only the changed parts |
 | `exec` | Run builds, git writes, programs and remote commands (`command` or shell-free `argv`) |
-| `job` | Work that outlives the call. `start` waits up to ~35 s and returns the result itself when the command ends; servers and watch modes return at once. `wait`, `status`, `tail`, `stop`. When a job ends, the next answer says so |
+| `job` | Work that outlives the call. `start` waits for a command that ends (35 s, or over two minutes in clients that allow it) and returns the result itself; servers and watch modes return at once. `wait`, `status`, `tail`, `stop`; without an id, the job just started or the only one running. When a job ends, the next answer says so |
 | `tool_manage` | List, search and call the modules below |
 
 With `finish` turned on for a repository, a 9th tool closes the work in one call (see [Repositories with finish](#repositories-with-finish)).
@@ -25,7 +25,7 @@ With `finish` turned on for a repository, a 9th tool closes the work in one call
 
 | Module | Tool | What it does |
 |---|---|---|
-| `files` | `file_ops` | `list`, `copy`, `move`, `delete`, `mkdir` without a shell |
+| `files` | `file_ops` | `list`, `copy`, `move`, `delete`, `mkdir` without a shell; `path` takes a list, and `ops=[{action,path,target},...]` does several at once |
 | `handoff` | `handoff` | Save, list, search and read session notes for the next session (no model involved, secrets masked) |
 | `sql` | `sql` | SQLite and DuckDB queries, result as a compact TOON table |
 | `http` | `http` | HTTP calls with a session per address (see [HTTP with a session](#http-with-a-session)) |
@@ -62,16 +62,16 @@ the text search.
 
 ## Guards
 
-Some shell habits cost tokens and fail often. FastExec refuses them before anything runs and answers with the call that
-does the same job. If the model insists, the refusal says so and names every closed path.
+Some shell habits cost tokens and fail often. FastExec does what the model meant when it can, and otherwise refuses before
+anything runs and answers with the call that does the same job.
 
 | The model tries | FastExec answers with |
 |---|---|
 | Reading a file through the shell (`cat`, `Get-Content`, `type`, script slices) | A simple read is served by `read_file` directly; slices go to `read_file(ranges/between/pattern)` |
-| Writing a file through the shell (`Set-Content`, redirection, a script written just to edit) | `edit_file` / `write_file` |
+| Editing files through the shell (`Set-Content`, `sed -i`, redirection, a script written just to edit) | The command runs and the files it changed are checked like an edit: what changed, errors, tests, damage undone. Refused only when the files cannot be told in advance, or with `"shell_writes": "refuse"` |
 | Calling an API from the shell (`Invoke-RestMethod`, `Invoke-WebRequest`, `curl`, `wget`, a one-line python/node request) | The ready `http` call for that URL. Downloads to a file, installers piped to a shell, file uploads and remote hosts stay allowed |
 | Building or testing to check an edit that already passed | Nothing runs; the check already happened |
-| Running git in a repository locked for `finish` | `finish` |
+| Running git in a repository locked for `finish` | `finish`. With `"allow_git_read": true` in the `finish` settings, `status`, `diff` and `show` run |
 | A fixed `sleep` | A wait on the job, port or file instead |
 
 ## HTTP with a session
@@ -131,6 +131,7 @@ from a small recipe: `.fastexec/stack.json` in the repository (shared with the t
 
 With `"finish": {"enabled": true, "roots": [...]}` in `~/.fastexec/config.json`, git is blocked for the model in those
 repositories and `finish(path, message, env?)` does the whole closing in one call: runs the repository's checks, bumps
-the version when the environment asks for it, commits, pushes and publishes. `finish(path, check_only=true)` only runs
-the checks, with no commit. The checks and environments come from `.finish.json` in the repository (`check`,
+the version when the environment asks for it, commits, pushes and publishes. When the remote has newer commits, the local
+one is put on top of them, the checks run again with both, and the push is repeated; if they conflict, nothing changes and
+the reply names the files. `finish(path, check_only=true)` only runs the checks, with no commit. The checks and environments come from `.finish.json` in the repository (`check`,
 `envs.<name>.argv`, `version`).
