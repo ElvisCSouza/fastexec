@@ -154,6 +154,18 @@ through FastExec, which means fewer tokens and fewer quoting, encoding and shell
 This applies to Claude Code and to the Code tab of Claude Desktop. Other assistants keep the tools they have. Turn the
 option off, or press **Undo**, to allow the built-in tools again.
 
+### Permissions and hooks of Claude Code
+
+Rules written for the native tools do not reach FastExec. A `deny` for `Read(./.env)` or `Bash(git push:*)` in
+`~/.claude/settings.json` stops the native `Read` and `Bash`, but not `read_file` and `exec`. FastExec has no rules of its own per
+command or per file yet. If a project depends on such rules:
+
+- put `mcp__fastexec__exec` (or another FastExec tool) under `ask` or `deny`: the rule applies to the whole tool;
+- or write a `PreToolUse` hook with the matcher `mcp__fastexec__.*`, which receives each call and can refuse it. A hook with the
+  matcher `Edit|Write` does not run for FastExec.
+
+The tray icon starts with Windows. `fastexec setup --no-tray` leaves it out.
+
 
 
 ## Updates

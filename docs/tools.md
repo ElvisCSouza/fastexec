@@ -38,9 +38,9 @@ Call example: `tool_manage(action="call", tool="sql", params={"database": "app.d
 ## What FastExec does so the model does not have to
 
 **Every edit is checked.** After `edit_file`/`write_file` on code, FastExec runs the syntax check at once and, in the
-background, the type check, the build and the tests of what changed. A pass is silent; a failure comes in the edit reply
-or in the next answer of any tool. The model is told never to build or test to check its own work, and a manual build
-or test of a module that passed and has not changed is not run.
+background, the type check, the build and the tests of what changed. A failure comes in the edit reply or in the next answer
+of any tool, and a language FastExec cannot check is answered with `not checked`. The model is told never to build or test to
+check its own work, and a manual build or test of a module that passed and has not changed is not run.
 
 **A failed job says why.** When a local job ends with an error, the reply brings the failed tests, panics and compiler errors found
 anywhere in its log, with the line where each one is, and then the last lines.
@@ -49,8 +49,9 @@ anywhere in its log, with the line where each one is, and then the last lines.
 formatter runs when the repository declares it (a `prettier`, `ruff`, `black` or `clang-format` config in the tree) and
 it is installed; a repository without a formatter never gets a style change it did not ask for.
 
-**References follow a rename.** Renaming a symbol with `edit_file(symbol=...)` updates and checks its callers through
-the language server; a changed signature lists the uses that may need an update.
+**References follow a rename.** Changing the name in the declaration updates and checks its callers through the language
+server, also when the same call brings other changes. Changing the name in one use changes only that use. A changed signature
+lists the uses that may need an update.
 
 **Imports.** A missing import is added and an import that lost its last use is removed, when the language server says so.
 

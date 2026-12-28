@@ -1,5 +1,47 @@
 # Changelog
 
+## v0.11.14 - 2026-12-28
+
+A reliability version: most items come from a detailed report by a user, and each one was reproduced before it was fixed.
+
+**Wrong or missing answers**
+
+- **Fixed (Linux, macOS): local commands ran without the user's `PATH`,** so a program installed for the user (`go`, `node`, `dotnet`) was
+  not found. Tested on Linux; the macOS build has the same fix but was not run on a Mac.
+- **Fixed (Python): "0 references, exact" for a method in use, and a rename that changed only the declaration.** It happened in projects
+  organized in packages: the language server was started in the folder of the file instead of the root of the project.
+- **Fixed: a request to change code could receive the code of a neighboring project.** Only the open project is used now. A question about a
+  name that only another project declares can still bring it, and then the reply says which repository it is.
+- **A language FastExec cannot check says so.** An edit in Lua, Ruby, PHP or Elixir, for example, now answers `not checked` instead of
+  nothing. Edits in a folder read those files too.
+- **Fixed: "no callers" in a folder that holds other repositories.** They are searched as well.
+- **Fixed (Go): callers found by name mixed two types with a method of the same name** when no language server was available.
+- **A search in a very large folder stops after about 20 seconds** and says what was left out, instead of holding the reply for minutes.
+
+**Edits**
+
+- **Changing one use never renames the declaration.** A typo in a field name used to be taken as a rename of the whole project. To rename,
+  edit the declaration; the reply to an edit in a use says where it is.
+- **Fixed: a rename sent together with other changes to the same file was not applied.**
+- **Fixed: a shell command that changes line endings or encoding was undone without a word.** The change is kept and reported.
+- **Fixed: "with the file's own indentation" was said of a text that kept the wrong one.** In Python this broke the file.
+- **Fixed: a call pattern used in a folder also changed the declaration of the function.**
+- **Fixed: a test run that finds no test is `not checked`,** not a failure. A check that already ran repeats its test count.
+- **Fixed: the check of an outer folder spoke of files of a repository inside it.**
+
+**Commands**
+
+- **Messages on stderr are shown when the command ends well** (up to 700 characters, without progress bars). The failure of the first
+  command in `a; b` no longer disappears.
+- **Fixed: `: > file` and `$LASTEXITCODE` were sent to `cmd`,** which answered with success and did nothing.
+- **`job(action="wait")` without an id** also waits for the check of the last edit, and is never an error.
+- **`fastexec setup --no-tray`** (Windows) installs without the tray icon.
+
+**Documentation:** [permissions and hooks of Claude Code](docs/install.md#permissions-and-hooks-of-claude-code), which FastExec does not
+inherit from the native tools.
+
+No new benchmark in this version.
+
 ## v0.11.13 - 2026-12-28
 
 - **A search in a folder can return more than five results.** `read_file` with `query` on a folder accepts `limit` (or `top_k`), up to 50,
