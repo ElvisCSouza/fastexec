@@ -40,7 +40,7 @@
 8. `tool_manage(action="search"|"list"|"enable"|"disable"|"call", ...)`: access on-demand modules (`files`, `handoff`, `sql`, `http`, `stack`, `hosts`, `docker`).
 
 ### On-Demand Modules (7)
-- `files` (`file_ops`): `list`, `copy`, `move`, `delete`, `mkdir` without a shell; `path` accepts a list, `ops` several operations.
+- `files` (`file_ops`): `list`, `copy`, `move`, `delete`, `mkdir` without a shell; `path` accepts a list, `ops` several operations. `read_file(path=<folder>, query=..., limit=N)` returns up to 50 ranked sections with their score. `insert_value` (`path`, `pattern` with one group, `target`, `placeholder`) copies a secret between files without showing it.
 - `handoff`: deterministic session handoff notes (`save`, `latest`, `search`, `list`), no LLM, secrets redacted.
 - `sql`: local/remote SQLite and local DuckDB analytic sessions returning lossless TOON; in SQLite, an unknown table or column returns the existing names (also when `exec` calls `sqlite3`).
 - `http`: one call per request with a session per base URL (cookies and token kept).

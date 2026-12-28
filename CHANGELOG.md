@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.11.13 - 2026-12-28
+
+- **A search in a folder can return more than five results.** `read_file` with `query` on a folder accepts `limit` (or `top_k`), up to 50,
+  and each result then carries its score. With `limit` it reads up to 5,000 files instead of 400. Without `limit` the format is the
+  same. See [Searching a folder](docs/tools.md#searching-a-folder).
+- **Fixed: files left out of that search were not mentioned.** In a folder with more than 400 files the rest was skipped in silence;
+  now the last line says so.
+- **Fixed: results of that search could be shortened** when a similar question had been answered a few minutes before on the same
+  connection.
+- **Privacy: more is masked in the local history.** `AccountKey` and `SharedAccessKey` in connection strings, `--account-key`, the
+  signature of Azure SAS links, and subscription and tenant ids. Calls recorded by an earlier version stay as they are until the
+  retention period erases them; `"keep_command_text": false` stores no command text at all.
+- **Fixed (C#): exact answers when the .NET SDK in use is older than the project needs.** Another SDK installed on the computer that
+  serves the project is now used. The version of an SDK is also compared as a number: 8 was taken as newer than 10.
+- **Copying a secret between files is documented:** [`insert_value`](docs/tools.md#moving-a-secret), and `tool_manage(action="search")` finds a
+  tool from a sentence, not only from the exact words of its description.
+- **An unknown key in the config file no longer discards the whole file.** Only that key is ignored, and `fastexec config` shows it.
+- **Long waits (Claude Desktop):** after ten minutes waiting for a job with nothing new, the model is told once to end its turn.
+- **Less memory:** each process starts with about 12 MB less of tables.
+- **Fixed:** a job stopped by the user could appear as finished, and the PowerShell language server left a file in the project.
+
+No new benchmark in this version.
+
 ## v0.11.12 - 2026-12-26
 
 - **Work across several repositories costs 28% less than with the native tools** (Claude Opus 5.6 in Claude Code; about 15% before this
