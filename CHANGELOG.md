@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.11.15 - 2026-12-28
+
+A speed version: less waiting for FastExec, with the same checks.
+
+**Faster**
+
+- **The check after an edit starts 0.2 seconds after it, not 1.5.** The pause only groups edits that arrive together, so what it saves is
+  the same on any computer.
+- **A rename in Go, C# and TypeScript no longer asks the language server about each changed file** when the build of the project runs right
+  after and says the same.
+- **C#: the language server starts when the request or the search is about a rename,** instead of at the edit.
+- **`npm test` that already runs `tsc` first is enough:** `tsc` is not run a second time.
+- **`finish` does not repeat a check that passed with these same files,** and waits for one that is still running. The reply says at what
+  time it passed.
+
+**Fixed**
+
+- **A rename was not applied when the call also edited other files,** and nothing said so: the uses kept the old name. It works now in one
+  call with several files. Tested in Go, Python, TypeScript and C#.
+- **TypeScript: the version installed in the project comes first.** An old one set in `FASTEXEC_TSSERVER` could make every rename fail.
+- **After a rename, a member of the same name in another type is no longer listed** as a use left behind when the server confirms it is
+  another one.
+- **Windows: `cd X:\folder` in a `cmd` command changes the drive too.**
+
+Cost: the same as v0.11.14 in six short tasks, three runs each, all correct. Times depend on the computer, so none is given here.
+
 ## v0.11.14 - 2026-12-28
 
 A reliability version: most items come from a detailed report by a user, and each one was reproduced before it was fixed.

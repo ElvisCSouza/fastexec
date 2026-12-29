@@ -50,7 +50,7 @@ formatter runs when the repository declares it (a `prettier`, `ruff`, `black` or
 it is installed; a repository without a formatter never gets a style change it did not ask for.
 
 **References follow a rename.** Changing the name in the declaration updates and checks its callers through the language
-server, also when the same call brings other changes. Changing the name in one use changes only that use. A changed signature
+server, also when the same call brings other changes or edits other files. Changing the name in one use changes only that use. A changed signature
 lists the uses that may need an update.
 
 **Imports.** A missing import is added and an import that lost its last use is removed, when the language server says so.
